@@ -17,7 +17,14 @@ pub enum Priority {
     Panic = 2,
 }
 
-pub struct GpsElement;
+pub struct GpsElement {
+    pub longitude: i32,
+    pub latitude: i32,
+    pub altitude: i16,
+    pub angle: u16,
+    pub satellites: u8,
+    pub speed: u16,
+}
 
 pub struct IoElement;
 
