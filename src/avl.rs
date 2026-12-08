@@ -9,6 +9,6 @@ pub enum Codec {
 }
 
 #[derive(Debug)]
-pub struct AvlDataPacket {
+pub struct AvlPacket {
     pub codec: Codec,
 }

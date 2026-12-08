@@ -2,6 +2,6 @@ mod avl;
 mod decode;
 mod error;
 
-pub use avl::{AvlDataPacket, Codec};
+pub use avl::{AvlPacket, Codec};
 pub use decode::decode;
 pub use error::DecodeError;
