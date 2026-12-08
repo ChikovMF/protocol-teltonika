@@ -1,6 +1,6 @@
 use crate::DecodeError;
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub enum Codec {
     Codec8 = 0x08,
     Codec8Extended = 0x8E,
@@ -23,5 +23,11 @@ impl TryFrom<u8> for Codec {
             0x0E => Ok(Codec::Codec14),
             codec_value => Err(DecodeError::UnsupportedCodec { codec_value }),
         }
+    }
+}
+
+impl Into<u8> for Codec {
+    fn into(self) -> u8 {
+        self as u8
     }
 }

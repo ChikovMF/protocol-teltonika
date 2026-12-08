@@ -11,7 +11,7 @@ pub(super) fn resolve(codec: Codec) -> Result<RecordDecoder, DecodeError> {
         // Codec::Codec8Extended => Ok(codec8_extended::decode_record),
         // Codec::Codec16 => Ok(codec16::decode_record),
         _ => Err(DecodeError::UnsupportedCodec {
-            codec_value: codec as u8,
+            codec_value: codec.into(),
         }),
     }
 }
