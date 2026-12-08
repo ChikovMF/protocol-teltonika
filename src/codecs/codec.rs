@@ -21,7 +21,9 @@ impl TryFrom<u8> for Codec {
             0x0C => Ok(Codec::Codec12),
             0x0D => Ok(Codec::Codec13),
             0x0E => Ok(Codec::Codec14),
-            codec_id => Err(DecodeError::UnsupportedCodec { codec_id }),
+            codec_value => Err(DecodeError::UnsupportedCodec {
+                codec_value,
+            }),
         }
     }
 }
