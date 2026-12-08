@@ -11,7 +11,11 @@ pub struct UdpPacket;
 #[derive(Debug)]
 pub struct Record;
 
-pub enum Priority {}
+pub enum Priority {
+    Low = 0,
+    High = 1,
+    Panic = 2,
+}
 
 pub struct GpsElement;
 
