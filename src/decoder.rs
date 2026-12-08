@@ -8,7 +8,7 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
         return Err(DecodeError::InvalidPreamble);
     }
 
-    let preamble = reader.read_u32()?;
+    let data_field_length = reader.read_u32()?;
     let codec = Codec::try_from(reader.read_u8()?)?;
     let amount_of_data = reader.read_u8()?;
 
