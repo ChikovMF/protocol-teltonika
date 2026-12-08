@@ -1,5 +1,5 @@
 pub enum DecodeError {
     UnexpectedEof,
     InvalidPreamble,
-    UnsupportedCodec { codec_id: u8 },
+    UnsupportedCodec { codec_value: u8 },
 }
