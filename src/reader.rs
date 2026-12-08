@@ -11,20 +11,27 @@ impl<'a> Reader<'a> {
     }
 
     pub(super) fn read_u8(&mut self) -> Result<u8, DecodeError> {
-        let bytes = self
-            .payload
-            .get(self.offset..self.offset + 1)
-            .ok_or(DecodeError::UnexpectedEof)?;
-        self.offset += 1;
+        let bytes = self.read_bytes(size_of::<u8>())?;
         Ok(u8::from_be_bytes(bytes.try_into().unwrap()))
     }
 
     pub(super) fn read_u32(&mut self) -> Result<u32, DecodeError> {
+        let bytes = self.read_bytes(size_of::<u32>())?;
+        Ok(u32::from_be_bytes(bytes.try_into().unwrap()))
+    }
+
+    pub(super) fn read_u64(&mut self) -> Result<u64, DecodeError> {
+        let bytes = self.read_bytes(size_of::<u64>())?;
+        Ok(u64::from_be_bytes(bytes.try_into().unwrap()))
+    }
+
+    fn read_bytes(&mut self, length: usize) -> Result<&[u8], DecodeError> {
         let bytes = self
             .payload
-            .get(self.offset..self.offset + 4)
+            .get(self.offset..self.offset + length)
             .ok_or(DecodeError::UnexpectedEof)?;
-        self.offset += 4;
-        Ok(u32::from_be_bytes(bytes.try_into().unwrap()))
+        self.offset += length;
+
+        Ok(bytes)
     }
 }
