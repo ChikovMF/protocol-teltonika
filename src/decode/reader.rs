@@ -10,6 +10,15 @@ impl<'a> Reader<'a> {
         Self { payload, offset: 0 }
     }
 
+    pub(super) fn read_u8(&mut self) -> Result<u8, DecodeError> {
+        let bytes = self
+            .payload
+            .get(self.offset..self.offset + 1)
+            .ok_or(DecodeError::UnexpectedEof)?;
+        self.offset += 1;
+        Ok(u8::from_be_bytes(bytes.try_into().unwrap()))
+    }
+
     pub(super) fn read_u32(&mut self) -> Result<u32, DecodeError> {
         let bytes = self
             .payload
