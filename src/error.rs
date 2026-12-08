@@ -1,1 +1,4 @@
-pub enum DecodeError {}
+pub enum DecodeError {
+    UnexpectedEof,
+    InvalidPreamble,
+}
