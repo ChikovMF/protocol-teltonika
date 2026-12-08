@@ -15,9 +15,24 @@ impl<'a> Reader<'a> {
         Ok(u8::from_be_bytes(bytes.try_into().unwrap()))
     }
 
+    pub(super) fn read_u16(&mut self) -> Result<u16, DecodeError> {
+        let bytes = self.read_bytes(size_of::<u16>())?;
+        Ok(u16::from_be_bytes(bytes.try_into().unwrap()))
+    }
+
+    pub(super) fn read_i16(&mut self) -> Result<i16, DecodeError> {
+        let bytes = self.read_bytes(size_of::<i16>())?;
+        Ok(i16::from_be_bytes(bytes.try_into().unwrap()))
+    }
+
     pub(super) fn read_u32(&mut self) -> Result<u32, DecodeError> {
         let bytes = self.read_bytes(size_of::<u32>())?;
         Ok(u32::from_be_bytes(bytes.try_into().unwrap()))
+    }
+
+    pub(super) fn read_i32(&mut self) -> Result<i32, DecodeError> {
+        let bytes = self.read_bytes(size_of::<i32>())?;
+        Ok(i32::from_be_bytes(bytes.try_into().unwrap()))
     }
 
     pub(super) fn read_u64(&mut self) -> Result<u64, DecodeError> {
