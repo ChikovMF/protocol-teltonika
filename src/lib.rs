@@ -1,9 +1,10 @@
-mod avl;
 mod codecs;
-mod decode;
+mod decoder;
 mod error;
+mod packet;
+mod reader;
 
-pub use avl::{packet::TcpAvlDataPacket, record::AvlRecord};
-pub use codecs::Codec;
-pub use decode::decode_tcp;
+pub use codecs::codec::Codec;
+pub use decoder::decode_tcp;
 pub use error::DecodeError;
+pub use packet::TcpPacket;

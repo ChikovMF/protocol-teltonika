@@ -1,3 +1,2 @@
-mod codec;
-
-pub use codec::Codec;
+pub(crate) mod codec;
+pub(crate) mod codec8;

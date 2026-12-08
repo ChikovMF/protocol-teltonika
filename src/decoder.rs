@@ -1,9 +1,6 @@
-mod codec8;
-mod reader;
+use crate::{Codec, DecodeError, TcpPacket, packet::Record, reader::Reader};
 
-use crate::{Codec, TcpAvlDataPacket, decode::reader::Reader, error::DecodeError};
-
-pub fn decode_tcp(payload: &[u8]) -> Result<TcpAvlDataPacket, DecodeError> {
+pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
 
     let preamble = reader.read_u32()?;
@@ -17,5 +14,9 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpAvlDataPacket, DecodeError> {
 
     let amount_of_data = reader.read_u8()?;
 
+    todo!()
+}
+
+fn decode_record(reader: &mut Reader<'_>, codec: Codec) -> Result<Record, DecodeError> {
     todo!()
 }
