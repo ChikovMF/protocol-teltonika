@@ -27,7 +27,3 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
 
     Ok(TcpPacket { codec, records })
 }
-
-fn decode_record(reader: &mut Reader<'_>, codec: Codec) -> Result<Record, DecodeError> {
-    todo!()
-}
