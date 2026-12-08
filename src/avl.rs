@@ -1,5 +1,5 @@
 #[derive(Debug)]
-pub enum AvlCodec {
+pub enum Codec {
     Codec8 = 0x08,
     Codec8Extended = 0x8E,
     Codec16 = 0x10,
@@ -9,6 +9,6 @@ pub enum AvlCodec {
 }
 
 #[derive(Debug)]
-pub struct AvlData {
-    pub codec: AvlCodec,
+pub struct AvlDataPacket {
+    pub codec: Codec,
 }
