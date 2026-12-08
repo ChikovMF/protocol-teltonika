@@ -25,12 +25,3 @@ impl TryFrom<u8> for Codec {
         }
     }
 }
-
-#[derive(Debug)]
-pub struct TcpAvlDataPacket {
-    pub codec: Codec,
-    pub records: Vec<AvlRecord>,
-}
-
-#[derive(Debug)]
-pub struct AvlRecord {}
