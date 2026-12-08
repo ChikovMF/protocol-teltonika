@@ -11,4 +11,8 @@ pub enum Codec {
 #[derive(Debug)]
 pub struct AvlPacket {
     pub codec: Codec,
+    pub records: Vec<AvlRecord>,
 }
+
+#[derive(Debug)]
+pub struct AvlRecord {}
