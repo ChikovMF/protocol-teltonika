@@ -1,4 +1,4 @@
-use crate::{Codec, DecodeError, TcpPacket, packet::Record, reader::Reader};
+use crate::{Codec, DecodeError, TcpPacket, codecs, packet::Record, reader::Reader};
 
 pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
@@ -8,11 +8,11 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
         return Err(DecodeError::InvalidPreamble);
     }
 
-    let _ = reader.read_u32()?;
-
+    let preamble = reader.read_u32()?;
     let codec = Codec::try_from(reader.read_u8()?)?;
-
     let amount_of_data = reader.read_u8()?;
+
+    let codec_decoder = codecs::resolve(codec);
 
     todo!()
 }

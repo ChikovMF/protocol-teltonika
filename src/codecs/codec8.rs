@@ -1,5 +1,5 @@
-use crate::{DecodeError, packet::IoElement, reader::Reader};
+use crate::{DecodeError, packet::Record, reader::Reader};
 
-pub(super) fn decode_io(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> {
+pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeError> {
     todo!()
 }
