@@ -3,4 +3,5 @@ pub enum DecodeError {
     InvalidPreamble,
     UnsupportedCodec { codec: u8 },
     RecordCountMismatch,
+    UnsupportedPriority { priority: u8 },
 }
