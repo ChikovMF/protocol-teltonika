@@ -62,7 +62,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn decodes_io_element() {
+    fn decodes_io_element_success() {
         // Arrange
         let payload = [
             0xEF, 0x03, 0x02, 0xEF, 0x01, 0x15, 0x03, 0x01, 0x42, 0x30, 0xD4, 0x00, 0x00,
