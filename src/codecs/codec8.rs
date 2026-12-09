@@ -56,3 +56,40 @@ fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> 
         entries,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn decodes_io_element() {
+        // Arrange
+        let payload = [
+            0xEF, 0x03, 0x02, 0xEF, 0x01, 0x15, 0x03, 0x01, 0x42, 0x30, 0xD4, 0x00, 0x00,
+        ];
+        let mut reader = Reader::new(&payload);
+        let expected = IoElement {
+            event_io_id: 239,
+            entries: vec![
+                IoEntry {
+                    id: 239,
+                    value: vec![0x01],
+                },
+                IoEntry {
+                    id: 21,
+                    value: vec![0x03],
+                },
+                IoEntry {
+                    id: 66,
+                    value: vec![0x30, 0xD4],
+                },
+            ],
+        };
+
+        // Act
+        let actual = decode_io_element(&mut reader).unwrap();
+
+        // Assert
+        assert_eq!(actual, expected);
+    }
+}

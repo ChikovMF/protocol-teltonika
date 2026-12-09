@@ -46,13 +46,13 @@ pub struct GpsElement {
     pub speed: u16,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct IoElement {
     pub event_io_id: u8,
     pub entries: Vec<IoEntry>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct IoEntry {
     pub id: u8,
     pub value: Vec<u8>,
