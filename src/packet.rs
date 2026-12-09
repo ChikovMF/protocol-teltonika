@@ -1,3 +1,5 @@
+use chrono::{DateTime, Utc};
+
 use crate::{Codec, DecodeError};
 
 #[derive(Debug)]
@@ -10,7 +12,7 @@ pub struct UdpPacket;
 
 #[derive(Debug)]
 pub struct Record {
-    pub timestamp: u64,
+    pub timestamp: DateTime<Utc>,
     pub priority: Priority,
     pub gps_element: GpsElement,
     pub io_element: IoElement,

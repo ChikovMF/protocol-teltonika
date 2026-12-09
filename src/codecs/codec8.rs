@@ -1,3 +1,5 @@
+use chrono::{DateTime, Utc};
+
 use crate::{
     DecodeError,
     packet::{GpsElement, IoElement, IoEntry, Priority, Record},
@@ -5,7 +7,7 @@ use crate::{
 };
 
 pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeError> {
-    let timestamp = reader.read_u64()?;
+    let timestamp = decode_timestamp(reader)?;
     let priority = Priority::try_from(reader.read_u8()?)?;
 
     let gps_element = GpsElement {
@@ -25,6 +27,15 @@ pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeErr
         gps_element,
         io_element,
     })
+}
+
+fn decode_timestamp(reader: &mut Reader<'_>) -> Result<DateTime<Utc>, DecodeError> {
+    let timestamp = reader.read_u64()?;
+
+    let millis =
+        i64::try_from(timestamp).map_err(|_| DecodeError::InvalidTimestamp { timestamp })?;
+
+    DateTime::from_timestamp_millis(millis).ok_or(DecodeError::InvalidTimestamp { timestamp })
 }
 
 fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> {

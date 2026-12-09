@@ -1,3 +1,4 @@
+use chrono::DateTime;
 use protocol_teltonika::{Codec, Priority};
 
 #[test]
@@ -16,7 +17,10 @@ fn decode_tcp_single_record_all_io_sizes() {
     assert_eq!(packet.records.len(), 1);
 
     let record = packet.records.first().unwrap();
-    assert_eq!(record.timestamp, 0x0000016B40D8EA30); // GMT: Monday, June 10, 2019, 10:04:46 AM
+    assert_eq!(
+        record.timestamp,
+        DateTime::from_timestamp_millis(0x0000016B40D8EA30).unwrap()
+    ); // GMT: Monday, June 10, 2019, 10:04:46 AM
     assert_eq!(record.priority, Priority::High);
 
     let gps_element = &record.gps_element;
@@ -29,6 +33,7 @@ fn decode_tcp_single_record_all_io_sizes() {
 
     let io_element = &record.io_element;
     assert_eq!(io_element.event_io_id, 1);
+
     todo!()
 }
 

@@ -6,4 +6,5 @@ pub enum DecodeError {
     RecordCountMismatch,
     UnsupportedPriority { priority: u8 },
     IoCountMismatch { declared: usize, actual: usize },
+    InvalidTimestamp { timestamp: u64 },
 }
