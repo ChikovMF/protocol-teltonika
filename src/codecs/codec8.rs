@@ -51,5 +51,8 @@ fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> 
         });
     }
 
-    Ok(IoElement { event_io_id })
+    Ok(IoElement {
+        event_io_id,
+        entries,
+    })
 }
