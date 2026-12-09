@@ -48,8 +48,11 @@ pub struct GpsElement {
 
 #[derive(Debug)]
 pub struct IoElement {
-    pub event_io_id: u16,
+    pub event_io_id: u8,
 }
 
 #[derive(Debug)]
-pub struct IoEntry;
+pub struct IoEntry {
+    pub id: u8,
+    pub value: Vec<u8>,
+}
