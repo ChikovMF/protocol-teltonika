@@ -1,12 +1,12 @@
 use crate::{
     DecodeError,
-    packet::{GpsElement, Record},
+    packet::{GpsElement, IoElement, Priority, Record},
     reader::Reader,
 };
 
 pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeError> {
     let timestamp = reader.read_u64()?;
-    let priority = reader.read_u8()?;
+    let priority = Priority::try_from(reader.read_u8()?)?;
 
     let gps_element = GpsElement {
         longitude: reader.read_i32()?,
@@ -17,5 +17,16 @@ pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeErr
         speed: reader.read_u16()?,
     };
 
+    let io_element = decode_io_element(reader)?;
+
+    Ok(Record {
+        timestamp,
+        priority,
+        gps_element,
+        io_element,
+    })
+}
+
+fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> {
     todo!()
 }
