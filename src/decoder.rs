@@ -1,4 +1,4 @@
-use crate::{Codec, DecodeError, TcpPacket, codecs, packet::Record, reader::Reader};
+use crate::{Codec, DecodeError, TcpPacket, codecs, reader::Reader};
 
 pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
