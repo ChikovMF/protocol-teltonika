@@ -33,8 +33,15 @@ fn decode_tcp_single_record_all_io_sizes() {
 
     let io_element = &record.io_element;
     assert_eq!(io_element.event_io_id, 1);
-
-    todo!()
+    assert_eq!(io_element.entries.len(), 5);
+    assert!(io_element.contains_entry(21, vec![03].as_ref()));
+    assert!(io_element.contains_entry(1, vec![01].as_ref()));
+    assert!(io_element.contains_entry(66, vec![0x5E, 0x0F].as_ref()));
+    assert!(io_element.contains_entry(241, vec![0x00, 0x00, 0x60, 0x1A].as_ref()));
+    assert!(io_element.contains_entry(
+        78,
+        vec![0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00].as_ref()
+    ));
 }
 
 #[test]

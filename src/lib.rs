@@ -7,4 +7,4 @@ mod reader;
 pub use codecs::codec::Codec;
 pub use decoder::decode_tcp;
 pub use error::DecodeError;
-pub use packet::{Priority, TcpPacket};
+pub use packet::{IoElement, IoEntry, Priority, TcpPacket};
