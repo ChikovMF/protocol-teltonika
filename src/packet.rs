@@ -6,6 +6,7 @@ use crate::{Codec, DecodeError};
 pub struct TcpPacket {
     pub codec: Codec,
     pub records: Vec<Record>,
+    pub response: [u8; 4],
 }
 
 pub struct UdpPacket;

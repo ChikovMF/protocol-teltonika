@@ -25,5 +25,9 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
 
     let checksum = reader.read_u32()?;
 
-    Ok(TcpPacket { codec, records })
+    Ok(TcpPacket {
+        codec,
+        records,
+        response: u32::from(record_count).to_be_bytes(),
+    })
 }
