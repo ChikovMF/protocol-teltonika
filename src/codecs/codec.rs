@@ -1,6 +1,6 @@
 use crate::DecodeError;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Codec {
     Codec8 = 0x08,
     Codec8Extended = 0x8E,

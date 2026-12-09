@@ -16,7 +16,7 @@ pub struct Record {
     pub io_element: IoElement,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum Priority {
     Low = 0,
     High = 1,
