@@ -47,7 +47,9 @@ pub struct GpsElement {
 }
 
 #[derive(Debug)]
-pub struct IoElement;
+pub struct IoElement {
+    pub event_io_id: u16,
+}
 
 #[derive(Debug)]
 pub struct IoEntry;

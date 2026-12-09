@@ -28,5 +28,8 @@ pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeErr
 }
 
 fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> {
-    todo!()
+    let event_io_id = u16::from(reader.read_u8()?);
+    let total_io_count = usize::from(reader.read_u8()?);
+
+    Ok(IoElement { event_io_id })
 }
