@@ -40,7 +40,7 @@ impl<'a> Reader<'a> {
         Ok(u64::from_be_bytes(bytes.try_into().unwrap()))
     }
 
-    fn read_bytes(&mut self, length: usize) -> Result<&[u8], DecodeError> {
+    pub(super) fn read_bytes(&mut self, length: usize) -> Result<&[u8], DecodeError> {
         let bytes = self
             .payload
             .get(self.offset..self.offset + length)
