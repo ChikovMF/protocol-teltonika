@@ -1,4 +1,4 @@
-use crate::Codec;
+use crate::{Codec, DecodeError};
 
 #[derive(Debug)]
 pub struct TcpPacket {
@@ -9,14 +9,34 @@ pub struct TcpPacket {
 pub struct UdpPacket;
 
 #[derive(Debug)]
-pub struct Record;
+pub struct Record {
+    pub timestamp: u64,
+    pub priority: Priority,
+    pub gps_element: GpsElement,
+    pub io_element: IoElement,
+}
 
+#[derive(Debug)]
 pub enum Priority {
     Low = 0,
     High = 1,
     Panic = 2,
 }
 
+impl TryFrom<u8> for Priority {
+    type Error = DecodeError;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            0 => Ok(Self::Low),
+            1 => Ok(Self::High),
+            2 => Ok(Self::Panic),
+            priority => Err(DecodeError::UnsupportedPriority { priority }),
+        }
+    }
+}
+
+#[derive(Debug)]
 pub struct GpsElement {
     pub longitude: i32,
     pub latitude: i32,
@@ -26,6 +46,8 @@ pub struct GpsElement {
     pub speed: u16,
 }
 
+#[derive(Debug)]
 pub struct IoElement;
 
+#[derive(Debug)]
 pub struct IoEntry;
