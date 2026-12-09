@@ -54,6 +54,14 @@ pub struct IoElement {
     pub entries: Vec<IoEntry>,
 }
 
+impl IoElement {
+    pub fn contains_entry(&self, id: u8, value: &[u8]) -> bool {
+        self.entries
+            .iter()
+            .any(|entry| entry.id == id && entry.value.as_slice() == value)
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub struct IoEntry {
     pub id: u8,
