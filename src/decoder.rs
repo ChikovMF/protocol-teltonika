@@ -1,6 +1,6 @@
 use crc::{CRC_16_ARC, Crc};
 
-use crate::{Codec, DecodeError, TcpPacket, codecs, reader::Reader};
+use crate::{Codec, DecodeError, TcpPacket, codecs, packet::UdpPacket, reader::Reader};
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
 
@@ -58,4 +58,8 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
         records,
         response: u32::from(record_count).to_be_bytes(),
     })
+}
+
+pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
+    todo!()
 }
