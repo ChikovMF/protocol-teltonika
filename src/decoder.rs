@@ -8,7 +8,8 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
         return Err(DecodeError::InvalidPreamble);
     }
 
-    let data_field_length = reader.read_u32()?;
+    let expected_data_field_length = reader.read_u32()? as usize;
+    let data_field_start = reader.offset();
     let codec = Codec::try_from(reader.read_u8()?)?;
     let record_count = reader.read_u8()?;
 
@@ -21,6 +22,15 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let repeated_record_count = reader.read_u8()?;
     if record_count != repeated_record_count {
         return Err(DecodeError::RecordCountMismatch);
+    }
+
+    let data_field_end = reader.offset();
+    let actual_data_field_length = data_field_end - data_field_start;
+    if actual_data_field_length != expected_data_field_length {
+        return Err(DecodeError::InvalidDataFieldLength {
+            actual: actual_data_field_length,
+            expected: expected_data_field_length,
+        });
     }
 
     let checksum = reader.read_u32()?;

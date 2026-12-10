@@ -10,6 +10,10 @@ impl<'a> Reader<'a> {
         Self { payload, offset: 0 }
     }
 
+    pub(super) fn offset(&self) -> usize {
+        self.offset
+    }
+
     pub(super) fn read_u8(&mut self) -> Result<u8, DecodeError> {
         let bytes = self.read_bytes(size_of::<u8>())?;
         Ok(u8::from_be_bytes(bytes.try_into().unwrap()))
