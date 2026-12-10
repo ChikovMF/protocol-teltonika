@@ -1,4 +1,8 @@
+use crc::{CRC_16_ARC, Crc};
+
 use crate::{Codec, DecodeError, TcpPacket, codecs, reader::Reader};
+
+const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
 
 pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
@@ -34,6 +38,20 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     }
 
     let checksum = reader.read_u32()?;
+
+    let data_field = &payload[data_field_start..data_field_end];
+
+    if checksum != u32::from(CRC16.checksum(data_field)) {
+        return Err(DecodeError::InvalidChecksum);
+    }
+
+    if reader.remaining() != 0 {
+        return Err(DecodeError::TrailingBytes);
+    }
+
+    if reader.remaining() != 0 {
+        return Err(DecodeError::TrailingBytes);
+    }
 
     Ok(TcpPacket {
         codec,
