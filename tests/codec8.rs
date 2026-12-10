@@ -1,4 +1,4 @@
-use protocol_teltonika::{Codec, Priority};
+use protocol_teltonika::{Codec, Priority, TcpMessage};
 
 #[test]
 fn decode_tcp_single_record_all_io_sizes() {
@@ -11,7 +11,10 @@ fn decode_tcp_single_record_all_io_sizes() {
     let result = protocol_teltonika::decode_tcp(&payload);
 
     // Assert
-    let packet = result.unwrap();
+    let packet = match result.unwrap() {
+        TcpMessage::Avl(packet) => packet,
+        _ => panic!("ожидался AVL-пакет"),
+    };
     assert_eq!(packet.codec, Codec::Codec8);
     assert_eq!(packet.records.len(), 1);
 
@@ -51,7 +54,10 @@ fn decode_tcp_single_record_partial_io_sizes() {
     let result = protocol_teltonika::decode_tcp(&payload);
 
     // Assert
-    let packet = result.unwrap();
+    let packet = match result.unwrap() {
+        TcpMessage::Avl(packet) => packet,
+        _ => panic!("ожидался AVL-пакет"),
+    };
     assert_eq!(packet.codec, Codec::Codec8);
     assert_eq!(packet.records.len(), 1);
 
@@ -78,10 +84,13 @@ fn decode_tcp_multiple_records() {
     ).unwrap();
 
     // Act
-    let result_one = protocol_teltonika::decode_tcp(&payload);
+    let result = protocol_teltonika::decode_tcp(&payload);
 
     // Assert
-    let packet = result_one.unwrap();
+    let packet = match result.unwrap() {
+        TcpMessage::Avl(packet) => packet,
+        _ => panic!("ожидался AVL-пакет"),
+    };
     assert_eq!(packet.codec, Codec::Codec8);
     assert_eq!(packet.records.len(), 2);
 

@@ -1,10 +1,19 @@
 use crc::{CRC_16_ARC, Crc};
 
-use crate::{Codec, DecodeError, TcpPacket, codecs, packet::UdpPacket, reader::Reader};
+use crate::{Codec, DecodeError, TcpMessage, TcpPacket, codecs, packet::UdpPacket, reader::Reader};
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
 
-pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
+pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
+    if payload.starts_with(&[0x00, 0x0F]) {
+        let imei = decode_imei(payload)?;
+        return Ok(TcpMessage::Imei(imei));
+    } else {
+        decode_avl(payload).map(TcpMessage::Avl)
+    }
+}
+
+fn decode_avl(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
 
     let preamble = reader.read_u32()?;
@@ -58,6 +67,29 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
         records,
         response: u32::from(record_count).to_be_bytes(),
     })
+}
+
+fn decode_imei(payload: &[u8]) -> Result<String, DecodeError> {
+    let mut reader = Reader::new(payload);
+    let length = reader.read_u16()? as usize;
+
+    if length != 15 {
+        return Err(DecodeError::InvalidImei);
+    }
+
+    let bytes = reader.read_bytes(length)?;
+
+    if !bytes.iter().all(u8::is_ascii_digit) {
+        return Err(DecodeError::InvalidImei);
+    }
+
+    let imei = String::from_utf8(bytes.to_vec()).map_err(|_| DecodeError::InvalidImei)?;
+
+    if reader.remaining() != 0 {
+        return Err(DecodeError::TrailingBytes);
+    }
+
+    Ok(imei)
 }
 
 pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {

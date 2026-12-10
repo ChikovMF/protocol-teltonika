@@ -3,6 +3,12 @@ use chrono::{DateTime, Utc};
 use crate::{Codec, DecodeError};
 
 #[derive(Debug)]
+pub enum TcpMessage {
+    Imei(String),
+    Avl(TcpPacket),
+}
+
+#[derive(Debug)]
 pub struct TcpPacket {
     pub codec: Codec,
     pub records: Vec<Record>,

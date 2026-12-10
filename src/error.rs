@@ -10,4 +10,5 @@ pub enum DecodeError {
     InvalidDataFieldLength { actual: usize, expected: usize },
     TrailingBytes,
     InvalidChecksum,
+    InvalidImei,
 }
