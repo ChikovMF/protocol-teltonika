@@ -14,6 +14,10 @@ impl<'a> Reader<'a> {
         self.offset
     }
 
+    pub(super) fn remaining(&self) -> usize {
+        self.payload.len() - self.offset
+    }
+
     pub(super) fn read_u8(&mut self) -> Result<u8, DecodeError> {
         let bytes = self.read_bytes(size_of::<u8>())?;
         Ok(u8::from_be_bytes(bytes.try_into().unwrap()))
