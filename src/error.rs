@@ -11,4 +11,5 @@ pub enum DecodeError {
     TrailingBytes,
     InvalidChecksum,
     InvalidImei,
+    InvalidPacketLength { actual: usize, expected: usize },
 }
