@@ -8,4 +8,6 @@ pub enum DecodeError {
     IoCountMismatch { declared: usize, actual: usize },
     InvalidTimestamp { timestamp: u64 },
     InvalidDataFieldLength { actual: usize, expected: usize },
+    TrailingBytes,
+    InvalidChecksum,
 }
