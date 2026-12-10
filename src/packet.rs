@@ -15,7 +15,14 @@ pub struct TcpPacket {
     pub response: [u8; 4],
 }
 
-pub struct UdpPacket;
+pub struct UdpPacket {
+    pub packet_id: u16,
+    pub avl_packet_id: u8,
+    pub imei: String,
+    pub codec: Codec,
+    pub records: Vec<Record>,
+    pub response: [u8; 7],
+}
 
 #[derive(Debug)]
 pub struct Record {
