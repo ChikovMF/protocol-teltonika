@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::InvalidCodecError;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Codec {
@@ -11,7 +11,7 @@ pub enum Codec {
 }
 
 impl TryFrom<u8> for Codec {
-    type Error = DecodeError;
+    type Error = InvalidCodecError;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
@@ -21,7 +21,7 @@ impl TryFrom<u8> for Codec {
             0x0C => Ok(Codec::Codec12),
             0x0D => Ok(Codec::Codec13),
             0x0E => Ok(Codec::Codec14),
-            codec => Err(DecodeError::UnsupportedCodec { codec }),
+            _ => Err(InvalidCodecError { value }),
         }
     }
 }
