@@ -122,14 +122,11 @@ fn decode_imei_field(reader: &mut Reader<'_>) -> Result<String, MessageDecodeErr
     }
 
     let bytes = reader.read_bytes(usize::from(length))?;
-    let mut imei = String::with_capacity(bytes.len());
-    for (index, &value) in bytes.iter().enumerate() {
-        if !value.is_ascii_digit() {
-            return Err(ImeiValidationError::InvalidCharacter { index, value }.into());
-        }
-        imei.push(char::from(value));
+    let imei = str::from_utf8(bytes).map_err(|_| ImeiValidationError::InvalidEncoding)?;
+    if let Some(value) = imei.chars().find(|c| !c.is_ascii_digit()) {
+        return Err(ImeiValidationError::InvalidCharacter { value }.into());
     }
-    Ok(imei)
+    Ok(imei.to_owned())
 }
 
 pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
