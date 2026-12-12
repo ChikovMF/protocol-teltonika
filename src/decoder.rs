@@ -2,7 +2,7 @@ use crc::{CRC_16_ARC, Crc};
 
 use crate::{
     Codec, DecodeError, TcpMessage, TcpPacket, codecs,
-    error::{DecodeErrorReason, ImeiValidationError, MessageDecodeError},
+    error::{ImeiValidationError, MessageDecodeError},
     packet::{Record, UdpPacket},
     reader::Reader,
 };
@@ -48,9 +48,8 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
 
     let declared = reader.read_u32()? as usize;
     let data_field_start = reader.offset();
-    let codec = Codec::try_from(reader.read_u8()?).map_err(|error| {
-        DecodeError::new(DecodeErrorReason::UnsupportedCodec { id: error.value })
-    })?;
+    let codec = Codec::try_from(reader.read_u8()?)
+        .map_err(|error| DecodeError::UnsupportedCodec { codec: error.value })?;
     let records = decode_records(&mut reader, codec)?;
 
     let data_field = &payload[data_field_start..reader.offset()];
@@ -147,9 +146,8 @@ pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
     let avl_packet_id = reader.read_u8()?;
     let imei = decode_imei_field(&mut reader)?;
 
-    let codec = Codec::try_from(reader.read_u8()?).map_err(|error| {
-        DecodeError::new(DecodeErrorReason::UnsupportedCodec { id: error.value })
-    })?;
+    let codec = Codec::try_from(reader.read_u8()?)
+        .map_err(|error| DecodeError::UnsupportedCodec { codec: error.value })?;
     let records = decode_records(&mut reader, codec)?;
 
     let remaining_bytes = reader.remaining();
