@@ -1,17 +1,20 @@
-use crate::{Codec, DecodeError, packet::Record, reader::Reader};
+use crate::{
+    Codec,
+    error::{DecodeErrorReason, RecordDecodeError},
+    packet::Record,
+    reader::Reader,
+};
 
 pub(super) mod codec;
 pub(super) mod codec8;
 
-pub(super) type RecordDecoder = fn(&mut Reader<'_>) -> Result<Record, DecodeError>;
+pub(super) type RecordDecoder = fn(&mut Reader<'_>) -> Result<Record, RecordDecodeError>;
 
-pub(super) fn resolve(codec: Codec) -> Result<RecordDecoder, DecodeError> {
+pub(super) fn resolve_record_decoder(codec: Codec) -> Result<RecordDecoder, DecodeErrorReason> {
     match codec {
         Codec::Codec8 => Ok(codec8::decode_record),
         // Codec::Codec8Extended => Ok(codec8_extended::decode_record),
         // Codec::Codec16 => Ok(codec16::decode_record),
-        _ => Err(DecodeError::UnsupportedCodec {
-            codec: codec.into(),
-        }),
+        _ => Err(DecodeErrorReason::UnsupportedCodec { id: codec.into() }),
     }
 }
