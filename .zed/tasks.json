@@ -1,0 +1,12 @@
+[
+  {
+    "label": "Cargo Build",
+    "command": "cargo",
+    "args": ["build"]
+  },
+  {
+    "label": "Cargo Test (Quiet)",
+    "command": "cargo",
+    "args": ["test", "--quiet"]
+  }
+]
