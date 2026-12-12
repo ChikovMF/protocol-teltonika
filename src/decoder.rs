@@ -13,11 +13,9 @@ const PREAMBLE: u32 = 0;
 
 pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
     if payload.starts_with(&IMEI_LENGTH.to_be_bytes()) {
-        decode_tcp_imei_message(payload)
-            .map(TcpMessage::Imei)
-            .map_err(DecodeErrorReason::from)
+        Ok(TcpMessage::Imei(decode_tcp_imei_message(payload)?))
     } else {
-        decode_tcp_avl_message(payload).map(TcpMessage::Avl)
+        Ok(TcpMessage::Avl(decode_tcp_avl_message(payload)?))
     }
     .map_err(DecodeError::new)
 }
@@ -37,7 +35,7 @@ fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError>
     Ok(imei)
 }
 
-fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeErrorReason> {
+fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
 
     let preamble = reader.read_u32()?;
@@ -51,7 +49,9 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeErrorReason
 
     let declared = reader.read_u32()? as usize;
     let data_field_start = reader.offset();
-    let codec = Codec::try_from(reader.read_u8()?)?;
+    let codec = Codec::try_from(reader.read_u8()?).map_err(|error| {
+        DecodeError::new(DecodeErrorReason::UnsupportedCodec { id: error.value })
+    })?;
     let records = decode_records(&mut reader, codec)?;
 
     let data_field = &payload[data_field_start..reader.offset()];
@@ -90,7 +90,7 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeErrorReason
     })
 }
 
-fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<Record>, DecodeErrorReason> {
+fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<Record>, DecodeError> {
     let record_count = reader.read_u8()?;
     let decode_record = codecs::resolve_record_decoder(codec)?;
     let mut records = Vec::with_capacity(usize::from(record_count));
