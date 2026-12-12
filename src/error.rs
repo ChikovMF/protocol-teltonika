@@ -94,7 +94,6 @@ impl fmt::Display for ImeiValidationError {
 }
 
 #[derive(Debug)]
-#[expect(dead_code, reason = "Some fields are only used by derived Debug")]
 pub(crate) enum MessageDecodeError {
     UnexpectedEof(UnexpectedEof),
     InvalidImei(ImeiValidationError),
