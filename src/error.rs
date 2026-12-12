@@ -74,9 +74,9 @@ impl From<UnexpectedEof> for DecodeError {
     }
 }
 
-#[derive(Debug)]
-pub(crate) enum ImeiValidationError {
-    InvalidLength { expected: u16, actual: u16 },
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImeiValidationError {
+    InvalidLength { expected: usize, actual: usize },
     InvalidCharacter { value: char },
     InvalidEncoding,
 }
@@ -92,6 +92,8 @@ impl fmt::Display for ImeiValidationError {
         }
     }
 }
+
+impl Error for ImeiValidationError {}
 
 #[derive(Debug)]
 pub(crate) enum MessageDecodeError {

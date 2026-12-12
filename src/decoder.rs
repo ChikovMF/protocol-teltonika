@@ -1,25 +1,23 @@
 use crc::{CRC_16_ARC, Crc};
 
 use crate::{
-    Codec, DecodeError, TcpMessage, TcpPacket, codecs,
-    error::{ImeiValidationError, MessageDecodeError},
-    packet::{Record, UdpPacket},
-    reader::Reader,
+    Codec, DecodeError, Imei, TcpMessage, TcpPacket, UdpPacket, codecs, error::MessageDecodeError,
+    packet::Record, reader::Reader,
 };
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
-const IMEI_LENGTH: u16 = 15;
+const IMEI_LENGTH_PREFIX: [u8; 2] = (Imei::LEN as u16).to_be_bytes();
 const PREAMBLE: u32 = 0;
 
 pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
-    if payload.starts_with(&IMEI_LENGTH.to_be_bytes()) {
+    if payload.starts_with(&IMEI_LENGTH_PREFIX) {
         Ok(TcpMessage::Imei(decode_tcp_imei_message(payload)?))
     } else {
         Ok(TcpMessage::Avl(decode_tcp_avl_message(payload)?))
     }
 }
 
-fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError> {
+fn decode_tcp_imei_message(payload: &[u8]) -> Result<Imei, MessageDecodeError> {
     let mut reader = Reader::new(payload);
     let imei = decode_imei_field(&mut reader)?;
 
@@ -99,22 +97,11 @@ fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<Record>, 
     Ok(records)
 }
 
-fn decode_imei_field(reader: &mut Reader<'_>) -> Result<String, MessageDecodeError> {
-    let length = reader.read_u16()?;
-    if length != IMEI_LENGTH {
-        return Err(ImeiValidationError::InvalidLength {
-            expected: IMEI_LENGTH,
-            actual: length,
-        }
-        .into());
-    }
+fn decode_imei_field(reader: &mut Reader<'_>) -> Result<Imei, MessageDecodeError> {
+    let length = usize::from(reader.read_u16()?);
+    let bytes = reader.read_bytes(length)?;
 
-    let bytes = reader.read_bytes(usize::from(length))?;
-    let imei = str::from_utf8(bytes).map_err(|_| ImeiValidationError::InvalidEncoding)?;
-    if let Some(value) = imei.chars().find(|c| !c.is_ascii_digit()) {
-        return Err(ImeiValidationError::InvalidCharacter { value }.into());
-    }
-    Ok(imei.to_owned())
+    Ok(Imei::try_from(bytes)?)
 }
 
 pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
