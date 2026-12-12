@@ -1,7 +1,36 @@
+use std::{error::Error, fmt};
+
+use crate::reader::UnexpectedEof;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InvalidPriorityError {
+    pub value: u8,
+}
+
+impl fmt::Display for InvalidPriorityError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Invalid priority {}", self.value)
+    }
+}
+
+impl Error for InvalidPriorityError {}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InvalidCodecError {
+    pub value: u8,
+}
+
+impl fmt::Display for InvalidCodecError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Invalid codec {}", self.value)
+    }
+}
+
+impl Error for InvalidCodecError {}
+
 #[derive(Debug)]
 pub enum DecodeError {
-    UnexpectedEof,
-    InvalidPreamble,
+    InvalidMessage { reason: InvalidMessageReason },
     UnsupportedCodec { codec: u8 },
     RecordCountMismatch,
     UnsupportedPriority { priority: u8 },
