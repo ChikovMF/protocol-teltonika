@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 
-use crate::{Codec, DecodeError};
+use crate::{Codec, InvalidPriorityError};
 
 #[derive(Debug)]
 pub enum TcpMessage {
@@ -40,14 +40,14 @@ pub enum Priority {
 }
 
 impl TryFrom<u8> for Priority {
-    type Error = DecodeError;
+    type Error = InvalidPriorityError;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
             0 => Ok(Self::Low),
             1 => Ok(Self::High),
             2 => Ok(Self::Panic),
-            priority => Err(DecodeError::UnsupportedPriority { priority }),
+            _ => Err(InvalidPriorityError { value }),
         }
     }
 }
