@@ -17,7 +17,6 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
     } else {
         Ok(TcpMessage::Avl(decode_tcp_avl_message(payload)?))
     }
-    .map_err(DecodeError::new)
 }
 
 fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError> {
@@ -113,50 +112,53 @@ fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<Record>, 
     Ok(records)
 }
 
-    if !bytes.iter().all(u8::is_ascii_digit) {
-        return Err(DecodeError::InvalidImei);
+fn decode_imei_field(reader: &mut Reader<'_>) -> Result<String, MessageDecodeError> {
+    let length = reader.read_u16()?;
+    if length != IMEI_LENGTH {
+        return Err(ImeiValidationError::InvalidLength {
+            expected: IMEI_LENGTH,
+            actual: length,
+        }
+        .into());
     }
 
-    let imei = String::from_utf8(bytes.to_vec()).map_err(|_| DecodeError::InvalidImei)?;
-
+    let bytes = reader.read_bytes(usize::from(length))?;
+    let mut imei = String::with_capacity(bytes.len());
+    for (index, &value) in bytes.iter().enumerate() {
+        if !value.is_ascii_digit() {
+            return Err(ImeiValidationError::InvalidCharacter { index, value }.into());
+        }
+        imei.push(char::from(value));
+    }
     Ok(imei)
 }
 
 pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
 
-    let expected_packet_length = reader.read_u16()? as usize;
-    let actual_packet_length = reader.remaining();
-
-    if actual_packet_length != expected_packet_length {
-        return Err(DecodeError::InvalidPacketLength {
-            actual: actual_packet_length,
-            expected: expected_packet_length,
-        });
+    let declared = usize::from(reader.read_u16()?);
+    let actual = reader.remaining();
+    if actual != declared {
+        return Err(MessageDecodeError::InvalidPacketLength { declared, actual }.into());
     }
 
     let packet_id = reader.read_u16()?;
     let _not_usable_byte = reader.read_u8()?;
     let avl_packet_id = reader.read_u8()?;
-    let imei = decode_imei(&mut reader)?;
+    let imei = decode_imei_field(&mut reader)?;
 
-    let codec = Codec::try_from(reader.read_u8()?)?;
-    let record_count = reader.read_u8()?;
+    let codec = Codec::try_from(reader.read_u8()?).map_err(|error| {
+        DecodeError::new(DecodeErrorReason::UnsupportedCodec { id: error.value })
+    })?;
+    let records = decode_records(&mut reader, codec)?;
 
-    let codec_decoder = codecs::resolve(codec)?;
-    let mut records = Vec::with_capacity(record_count as usize);
-
-    for _ in 0..record_count {
-        records.push(codec_decoder(&mut reader)?);
-    }
-
-    let repeated_record_count = reader.read_u8()?;
-    if record_count != repeated_record_count {
-        return Err(DecodeError::RecordCountMismatch);
-    }
-
-    if reader.remaining() != 0 {
-        return Err(DecodeError::TrailingBytes);
+    let remaining_bytes = reader.remaining();
+    if remaining_bytes != 0 {
+        return Err(MessageDecodeError::TrailingBytes {
+            offset: reader.offset(),
+            remaining_bytes,
+        }
+        .into());
     }
 
     let [packet_id_high, packet_id_low] = packet_id.to_be_bytes();
@@ -167,7 +169,7 @@ pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
         packet_id_low,
         0x01,
         avl_packet_id,
-        record_count,
+        records.len() as u8,
     ];
 
     Ok(UdpPacket {
