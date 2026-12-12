@@ -25,10 +25,7 @@ fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError>
 
     let remaining_bytes = reader.remaining();
     if remaining_bytes != 0 {
-        return Err(MessageDecodeError::TrailingBytes {
-            offset: reader.offset(),
-            remaining_bytes,
-        });
+        return Err(MessageDecodeError::TrailingBytes { remaining_bytes });
     }
 
     Ok(imei)
@@ -37,13 +34,8 @@ fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError>
 fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     let mut reader = Reader::new(payload);
 
-    let preamble = reader.read_u32()?;
-    if preamble != PREAMBLE {
-        return Err(MessageDecodeError::InvalidPreamble {
-            expected: PREAMBLE,
-            actual: preamble,
-        }
-        .into());
+    if reader.read_u32()? != PREAMBLE {
+        return Err(MessageDecodeError::InvalidPreamble.into());
     }
 
     let declared = reader.read_u32()? as usize;
@@ -73,11 +65,7 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
 
     let remaining_bytes = reader.remaining();
     if remaining_bytes != 0 {
-        return Err(MessageDecodeError::TrailingBytes {
-            offset: reader.offset(),
-            remaining_bytes,
-        }
-        .into());
+        return Err(MessageDecodeError::TrailingBytes { remaining_bytes }.into());
     }
 
     let response = (records.len() as u32).to_be_bytes();
@@ -149,11 +137,7 @@ pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
 
     let remaining_bytes = reader.remaining();
     if remaining_bytes != 0 {
-        return Err(MessageDecodeError::TrailingBytes {
-            offset: reader.offset(),
-            remaining_bytes,
-        }
-        .into());
+        return Err(MessageDecodeError::TrailingBytes { remaining_bytes }.into());
     }
 
     let [packet_id_high, packet_id_low] = packet_id.to_be_bytes();

@@ -98,10 +98,7 @@ impl fmt::Display for ImeiValidationError {
 pub(crate) enum MessageDecodeError {
     UnexpectedEof(UnexpectedEof),
     InvalidImei(ImeiValidationError),
-    InvalidPreamble {
-        expected: u32,
-        actual: u32,
-    },
+    InvalidPreamble,
     InvalidDataFieldLength {
         declared: usize,
         actual: usize,
@@ -111,11 +108,12 @@ pub(crate) enum MessageDecodeError {
         actual: usize,
     },
     InvalidChecksum {
+        #[expect(dead_code)]
         declared: u32,
+        #[expect(dead_code)]
         actual: u32,
     },
     TrailingBytes {
-        offset: usize,
         remaining_bytes: usize,
     },
     RecordCountMismatch {
@@ -123,6 +121,7 @@ pub(crate) enum MessageDecodeError {
         repeated: u8,
     },
     InvalidRecord {
+        #[expect(dead_code)]
         record_index: usize,
         reason: RecordDecodeError,
     },
@@ -139,7 +138,7 @@ impl fmt::Display for MessageDecodeError {
         match self {
             Self::UnexpectedEof(error) => error.fmt(f),
             Self::InvalidImei(error) => error.fmt(f),
-            Self::InvalidPreamble { .. } => f.write_str("Invalid message preamble"),
+            Self::InvalidPreamble => f.write_str("Invalid message preamble"),
             Self::InvalidDataFieldLength { declared, actual } => {
                 write!(f, "Invalid data length {actual} (declared {declared})")
             }
@@ -147,7 +146,9 @@ impl fmt::Display for MessageDecodeError {
                 write!(f, "Invalid packet length {actual} (declared {declared})")
             }
             Self::InvalidChecksum { .. } => f.write_str("Checksum mismatch"),
-            Self::TrailingBytes { .. } => f.write_str("Unexpected data after the message"),
+            Self::TrailingBytes { remaining_bytes } => {
+                write!(f, "Unexpected trailing bytes: {remaining_bytes}")
+            }
             Self::RecordCountMismatch { declared, repeated } => {
                 write!(
                     f,
