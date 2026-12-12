@@ -26,7 +26,7 @@ fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError>
     let mut reader = Reader::new(payload);
     let imei = decode_imei_field(&mut reader)?;
 
-    let remaining_bytes = reader.remaining_bytes();
+    let remaining_bytes = reader.remaining();
     if remaining_bytes != 0 {
         return Err(MessageDecodeError::TrailingBytes {
             offset: reader.offset(),
@@ -52,8 +52,7 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeErrorReason
     let declared = reader.read_u32()? as usize;
     let data_field_start = reader.offset();
     let codec = Codec::try_from(reader.read_u8()?)?;
-    let record_count = reader.read_u8()?;
-    let records = decode_records(&mut reader, codec, record_count)?;
+    let records = decode_records(&mut reader, codec)?;
 
     let data_field = &payload[data_field_start..reader.offset()];
     if data_field.len() != declared {
@@ -64,25 +63,55 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeErrorReason
         .into());
     }
 
-    if reader.remaining() != 0 {
-        return Err(DecodeError::TrailingBytes);
+    let declared_crc = reader.read_u32()?;
+    let actual_crc = u32::from(CRC16.checksum(data_field));
+    if declared_crc != actual_crc {
+        return Err(MessageDecodeError::InvalidChecksum {
+            declared: declared_crc,
+            actual: actual_crc,
+        }
+        .into());
     }
 
+    let remaining_bytes = reader.remaining();
+    if remaining_bytes != 0 {
+        return Err(MessageDecodeError::TrailingBytes {
+            offset: reader.offset(),
+            remaining_bytes,
+        }
+        .into());
+    }
+
+    let response = (records.len() as u32).to_be_bytes();
     Ok(TcpPacket {
         codec,
         records,
-        response: u32::from(record_count).to_be_bytes(),
+        response,
     })
 }
 
-fn decode_imei(reader: &mut Reader) -> Result<String, DecodeError> {
-    let length = reader.read_u16()? as usize;
-
-    if length != 15 {
-        return Err(DecodeError::InvalidImei);
+fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<Record>, DecodeErrorReason> {
+    let record_count = reader.read_u8()?;
+    let decode_record = codecs::resolve_record_decoder(codec)?;
+    let mut records = Vec::with_capacity(usize::from(record_count));
+    for record_index in 0..usize::from(record_count) {
+        let record = decode_record(reader).map_err(|reason| MessageDecodeError::InvalidRecord {
+            record_index,
+            reason,
+        })?;
+        records.push(record);
     }
 
-    let bytes = reader.read_bytes(length)?;
+    let repeated_record_count = reader.read_u8()?;
+    if record_count != repeated_record_count {
+        return Err(MessageDecodeError::RecordCountMismatch {
+            declared: record_count,
+            repeated: repeated_record_count,
+        }
+        .into());
+    }
+    Ok(records)
+}
 
     if !bytes.iter().all(u8::is_ascii_digit) {
         return Err(DecodeError::InvalidImei);
