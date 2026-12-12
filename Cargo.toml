@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-chrono = "0.4.45"
-crc = "3.4.0"
+chrono = "0.4"
+crc = "3.4"
 
 [dev-dependencies]
-hex = "0.4.3"
+hex = "0.4"
