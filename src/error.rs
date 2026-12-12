@@ -32,13 +32,162 @@ impl Error for InvalidCodecError {}
 pub enum DecodeError {
     InvalidMessage { reason: InvalidMessageReason },
     UnsupportedCodec { codec: u8 },
-    RecordCountMismatch,
-    UnsupportedPriority { priority: u8 },
+}
+
+impl fmt::Display for DecodeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidMessage { reason } => reason.fmt(f),
+            Self::UnsupportedCodec { codec } => write!(f, "Unsupported codec {codec}"),
+        }
+    }
+}
+
+impl Error for DecodeError {}
+
+#[derive(Debug)]
+pub struct InvalidMessageReason(MessageDecodeError);
+
+impl fmt::Display for InvalidMessageReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl From<ImeiValidationError> for MessageDecodeError {
+    fn from(error: ImeiValidationError) -> Self {
+        Self::InvalidImei(error)
+    }
+}
+
+impl From<MessageDecodeError> for DecodeError {
+    fn from(error: MessageDecodeError) -> Self {
+        Self::InvalidMessage {
+            reason: InvalidMessageReason(error),
+        }
+    }
+}
+
+impl From<UnexpectedEof> for DecodeError {
+    fn from(error: UnexpectedEof) -> Self {
+        Self::from(MessageDecodeError::UnexpectedEof(error))
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum ImeiValidationError {
+    InvalidLength { expected: u16, actual: u16 },
+    InvalidCharacter { value: char },
+    InvalidEncoding,
+}
+
+impl fmt::Display for ImeiValidationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidLength { expected, actual } => {
+                write!(f, "Invalid IMEI length {actual} (expected {expected})")
+            }
+            Self::InvalidCharacter { value } => write!(f, "Invalid IMEI character {value:?}"),
+            Self::InvalidEncoding => f.write_str("Invalid IMEI encoding"),
+        }
+    }
+}
+
+#[derive(Debug)]
+#[expect(dead_code, reason = "Some fields are only used by derived Debug")]
+pub(crate) enum MessageDecodeError {
+    UnexpectedEof(UnexpectedEof),
+    InvalidImei(ImeiValidationError),
+    InvalidPreamble {
+        expected: u32,
+        actual: u32,
+    },
+    InvalidDataFieldLength {
+        declared: usize,
+        actual: usize,
+    },
+    InvalidPacketLength {
+        declared: usize,
+        actual: usize,
+    },
+    InvalidChecksum {
+        declared: u32,
+        actual: u32,
+    },
+    TrailingBytes {
+        offset: usize,
+        remaining_bytes: usize,
+    },
+    RecordCountMismatch {
+        declared: u8,
+        repeated: u8,
+    },
+    InvalidRecord {
+        record_index: usize,
+        reason: RecordDecodeError,
+    },
+}
+
+impl From<UnexpectedEof> for MessageDecodeError {
+    fn from(error: UnexpectedEof) -> Self {
+        Self::UnexpectedEof(error)
+    }
+}
+
+impl fmt::Display for MessageDecodeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnexpectedEof(error) => error.fmt(f),
+            Self::InvalidImei(error) => error.fmt(f),
+            Self::InvalidPreamble { .. } => f.write_str("Invalid message preamble"),
+            Self::InvalidDataFieldLength { declared, actual } => {
+                write!(f, "Invalid data length {actual} (declared {declared})")
+            }
+            Self::InvalidPacketLength { declared, actual } => {
+                write!(f, "Invalid packet length {actual} (declared {declared})")
+            }
+            Self::InvalidChecksum { .. } => f.write_str("Checksum mismatch"),
+            Self::TrailingBytes { .. } => f.write_str("Unexpected data after the message"),
+            Self::RecordCountMismatch { declared, repeated } => {
+                write!(
+                    f,
+                    "Record count mismatch (expected {declared}, got {repeated})"
+                )
+            }
+            Self::InvalidRecord { reason, .. } => reason.fmt(f),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum RecordDecodeError {
+    UnexpectedEof(UnexpectedEof),
+    InvalidTimestamp { value: u64 },
+    InvalidPriority(InvalidPriorityError),
     IoCountMismatch { declared: usize, actual: usize },
-    InvalidTimestamp { timestamp: u64 },
-    InvalidDataFieldLength { actual: usize, expected: usize },
-    TrailingBytes,
-    InvalidChecksum,
-    InvalidImei,
-    InvalidPacketLength { actual: usize, expected: usize },
+}
+
+impl From<UnexpectedEof> for RecordDecodeError {
+    fn from(error: UnexpectedEof) -> Self {
+        Self::UnexpectedEof(error)
+    }
+}
+
+impl fmt::Display for RecordDecodeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnexpectedEof(error) => error.fmt(f),
+            Self::InvalidTimestamp { value } => write!(f, "Invalid timestamp {value}"),
+            Self::InvalidPriority(error) => error.fmt(f),
+            Self::IoCountMismatch { declared, actual } => {
+                write!(f, "Invalid IO count {actual} (declared {declared})")
+            }
+        }
+    }
+}
+
+impl fmt::Display for UnexpectedEof {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Incomplete message")
+    }
 }

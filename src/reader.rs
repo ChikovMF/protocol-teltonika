@@ -1,4 +1,5 @@
 #[derive(Debug)]
+#[expect(dead_code, reason = "Fields used only by derived Debug")]
 pub(crate) struct UnexpectedEof {
     pub offset: usize,
     pub requested: usize,
