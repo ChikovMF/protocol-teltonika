@@ -1,14 +1,15 @@
 use chrono::{DateTime, Utc};
 
 use crate::{
-    DecodeError,
+    error::RecordDecodeError,
     packet::{GpsElement, IoElement, IoEntry, Priority, Record},
     reader::Reader,
 };
 
-pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeError> {
+pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, RecordDecodeError> {
     let timestamp = decode_timestamp(reader)?;
-    let priority = Priority::try_from(reader.read_u8()?)?;
+    let priority =
+        Priority::try_from(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
 
     let gps_element = GpsElement {
         longitude: reader.read_i32()?,
@@ -29,16 +30,15 @@ pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, DecodeErr
     })
 }
 
-fn decode_timestamp(reader: &mut Reader<'_>) -> Result<DateTime<Utc>, DecodeError> {
-    let timestamp = reader.read_u64()?;
-
-    let millis =
-        i64::try_from(timestamp).map_err(|_| DecodeError::InvalidTimestamp { timestamp })?;
-
-    DateTime::from_timestamp_millis(millis).ok_or(DecodeError::InvalidTimestamp { timestamp })
+fn decode_timestamp(reader: &mut Reader<'_>) -> Result<DateTime<Utc>, RecordDecodeError> {
+    let value = reader.read_u64()?;
+    i64::try_from(value)
+        .ok()
+        .and_then(DateTime::from_timestamp_millis)
+        .ok_or(RecordDecodeError::InvalidTimestamp { value })
 }
 
-fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> {
+fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeError> {
     let event_io_id = reader.read_u8()?;
     let total_io_count = usize::from(reader.read_u8()?);
 
@@ -56,7 +56,7 @@ fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, DecodeError> 
     }
 
     if entries.len() != total_io_count {
-        return Err(DecodeError::IoCountMismatch {
+        return Err(RecordDecodeError::IoCountMismatch {
             declared: total_io_count,
             actual: entries.len(),
         });
