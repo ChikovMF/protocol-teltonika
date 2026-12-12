@@ -1,10 +1,10 @@
 use chrono::{DateTime, Utc};
 
-use crate::{Codec, InvalidPriorityError};
+use crate::{Codec, Imei, InvalidPriorityError};
 
 #[derive(Debug)]
 pub enum TcpMessage {
-    Imei(String),
+    Imei(Imei),
     Avl(TcpPacket),
 }
 
@@ -18,7 +18,7 @@ pub struct TcpPacket {
 pub struct UdpPacket {
     pub packet_id: u16,
     pub avl_packet_id: u8,
-    pub imei: String,
+    pub imei: Imei,
     pub codec: Codec,
     pub records: Vec<Record>,
     pub response: [u8; 7],
