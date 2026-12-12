@@ -1,68 +1,67 @@
 use crc::{CRC_16_ARC, Crc};
 
-use crate::{Codec, DecodeError, TcpMessage, TcpPacket, codecs, packet::UdpPacket, reader::Reader};
+use crate::{
+    Codec, DecodeError, TcpMessage, TcpPacket, codecs,
+    error::{DecodeErrorReason, ImeiValidationError, MessageDecodeError},
+    packet::{Record, UdpPacket},
+    reader::Reader,
+};
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
+const IMEI_LENGTH: u16 = 15;
+const PREAMBLE: u32 = 0;
 
 pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
-    if payload.starts_with(&[0x00, 0x0F]) {
-        let mut reader = Reader::new(payload);
-
-        let imei = decode_imei(&mut reader)?;
-
-        if reader.remaining() != 0 {
-            return Err(DecodeError::TrailingBytes);
-        }
-
-        return Ok(TcpMessage::Imei(imei));
+    if payload.starts_with(&IMEI_LENGTH.to_be_bytes()) {
+        decode_tcp_imei_message(payload)
+            .map(TcpMessage::Imei)
+            .map_err(DecodeErrorReason::from)
     } else {
-        decode_avl(payload).map(TcpMessage::Avl)
+        decode_tcp_avl_message(payload).map(TcpMessage::Avl)
     }
+    .map_err(DecodeError::new)
 }
 
-fn decode_avl(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
+fn decode_tcp_imei_message(payload: &[u8]) -> Result<String, MessageDecodeError> {
     let mut reader = Reader::new(payload);
+    let imei = decode_imei_field(&mut reader)?;
 
-    let preamble = reader.read_u32()?;
-    if preamble != 0 {
-        return Err(DecodeError::InvalidPreamble);
-    }
-
-    let expected_data_field_length = reader.read_u32()? as usize;
-    let data_field_start = reader.offset();
-    let codec = Codec::try_from(reader.read_u8()?)?;
-    let record_count = reader.read_u8()?;
-
-    let codec_decoder = codecs::resolve(codec)?;
-    let mut records = Vec::with_capacity(record_count as usize);
-    for _ in 0..record_count {
-        records.push(codec_decoder(&mut reader)?);
-    }
-
-    let repeated_record_count = reader.read_u8()?;
-    if record_count != repeated_record_count {
-        return Err(DecodeError::RecordCountMismatch);
-    }
-
-    let data_field_end = reader.offset();
-    let actual_data_field_length = data_field_end - data_field_start;
-    if actual_data_field_length != expected_data_field_length {
-        return Err(DecodeError::InvalidDataFieldLength {
-            actual: actual_data_field_length,
-            expected: expected_data_field_length,
+    let remaining_bytes = reader.remaining_bytes();
+    if remaining_bytes != 0 {
+        return Err(MessageDecodeError::TrailingBytes {
+            offset: reader.offset(),
+            remaining_bytes,
         });
     }
 
-    let checksum = reader.read_u32()?;
+    Ok(imei)
+}
 
-    let data_field = &payload[data_field_start..data_field_end];
+fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeErrorReason> {
+    let mut reader = Reader::new(payload);
 
-    if checksum != u32::from(CRC16.checksum(data_field)) {
-        return Err(DecodeError::InvalidChecksum);
+    let preamble = reader.read_u32()?;
+    if preamble != PREAMBLE {
+        return Err(MessageDecodeError::InvalidPreamble {
+            expected: PREAMBLE,
+            actual: preamble,
+        }
+        .into());
     }
 
-    if reader.remaining() != 0 {
-        return Err(DecodeError::TrailingBytes);
+    let declared = reader.read_u32()? as usize;
+    let data_field_start = reader.offset();
+    let codec = Codec::try_from(reader.read_u8()?)?;
+    let record_count = reader.read_u8()?;
+    let records = decode_records(&mut reader, codec, record_count)?;
+
+    let data_field = &payload[data_field_start..reader.offset()];
+    if data_field.len() != declared {
+        return Err(MessageDecodeError::InvalidDataFieldLength {
+            declared,
+            actual: data_field.len(),
+        }
+        .into());
     }
 
     if reader.remaining() != 0 {
