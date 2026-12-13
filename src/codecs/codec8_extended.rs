@@ -69,6 +69,7 @@ fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeE
 
     Ok(IoElement {
         event_io_id,
+        generation_type: None,
         entries,
     })
 }

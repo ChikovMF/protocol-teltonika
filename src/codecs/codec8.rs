@@ -64,6 +64,7 @@ fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeE
 
     Ok(IoElement {
         event_io_id,
+        generation_type: None,
         entries,
     })
 }
@@ -81,6 +82,7 @@ mod tests {
         let mut reader = Reader::new(&payload);
         let expected = IoElement {
             event_io_id: 239,
+            generation_type: None,
             entries: vec![
                 IoEntry {
                     id: 239,

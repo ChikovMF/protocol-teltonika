@@ -65,6 +65,7 @@ pub struct GpsElement {
 #[derive(Debug, PartialEq)]
 pub struct IoElement {
     pub event_io_id: u16,
+    pub generation_type: Option<u8>,
     pub entries: Vec<IoEntry>,
 }
 
