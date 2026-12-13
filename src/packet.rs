@@ -64,12 +64,12 @@ pub struct GpsElement {
 
 #[derive(Debug, PartialEq)]
 pub struct IoElement {
-    pub event_io_id: u8,
+    pub event_io_id: u16,
     pub entries: Vec<IoEntry>,
 }
 
 impl IoElement {
-    pub fn contains_entry(&self, id: u8, value: &[u8]) -> bool {
+    pub fn contains_entry(&self, id: u16, value: &[u8]) -> bool {
         self.entries
             .iter()
             .any(|entry| entry.id == id && entry.value.as_slice() == value)
@@ -78,6 +78,6 @@ impl IoElement {
 
 #[derive(Debug, PartialEq)]
 pub struct IoEntry {
-    pub id: u8,
+    pub id: u16,
     pub value: Vec<u8>,
 }

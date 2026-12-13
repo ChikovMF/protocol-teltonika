@@ -39,7 +39,7 @@ fn decode_timestamp(reader: &mut Reader<'_>) -> Result<DateTime<Utc>, RecordDeco
 }
 
 fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeError> {
-    let event_io_id = reader.read_u8()?;
+    let event_io_id = u16::from(reader.read_u8()?);
     let total_io_count = usize::from(reader.read_u8()?);
 
     let mut entries = Vec::with_capacity(total_io_count);
@@ -48,7 +48,7 @@ fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeE
         let io_count = reader.read_u8()?;
 
         for _ in 0..io_count {
-            let id = reader.read_u8()?;
+            let id = u16::from(reader.read_u8()?);
             let value = reader.read_bytes(value_size)?.to_vec();
 
             entries.push(IoEntry { id, value });
