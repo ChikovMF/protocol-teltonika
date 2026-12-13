@@ -24,3 +24,36 @@ jobs:
 
       - name: Test
         run: cargo +stable test --locked
+
+  dispatch-release:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compare crate versions
+        id: version
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $previousManifest = git show "$($env:BASE_SHA):Cargo.toml"
+          $previousVersion = $previousManifest | yq -p=toml -o=yaml -er '.package.version' -
+          $version = yq -p=toml -o=yaml -er '.package.version' Cargo.toml
+          if ($version -cne $previousVersion) {
+            Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value 'changed=true' -Encoding utf8
+          }
+
+      - name: Start publication
+        if: steps.version.outputs.changed == 'true'
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref master -f "commit=$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
