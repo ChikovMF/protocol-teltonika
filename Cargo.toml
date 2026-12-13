@@ -3,6 +3,7 @@ name = "protocol-teltonika"
 version = "0.1.0"
 edition = "2024"
 description = "Decoder for Teltonika AVL packets"
+license = "MIT"
 repository = "https://github.com/ChikovMF/protocol-teltonika"
 
 [dependencies]
