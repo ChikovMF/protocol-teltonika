@@ -79,23 +79,33 @@ mod tests {
 
     #[test]
     fn rejects_truncated_variable_io() {
+        // Arrange
         let payload = hex::decode("018100010000000000000000000101810002AA").unwrap();
-        let error = decode_io_element(&mut Reader::new(&payload)).unwrap_err();
+        let mut reader = Reader::new(&payload);
 
-        assert!(matches!(error, RecordDecodeError::UnexpectedEof(_)));
+        // Act
+        let result = decode_io_element(&mut reader);
+
+        // Assert
+        assert!(matches!(result, Err(RecordDecodeError::UnexpectedEof(_))));
     }
 
     #[test]
     fn counts_variable_io_in_total() {
+        // Arrange
         let payload = hex::decode("018100000000000000000000000101810001AA").unwrap();
-        let error = decode_io_element(&mut Reader::new(&payload)).unwrap_err();
+        let mut reader = Reader::new(&payload);
 
+        // Act
+        let result = decode_io_element(&mut reader);
+
+        // Assert
         assert!(matches!(
-            error,
-            RecordDecodeError::IoCountMismatch {
+            result,
+            Err(RecordDecodeError::IoCountMismatch {
                 declared: 0,
                 actual: 1,
-            }
+            })
         ));
     }
 }
