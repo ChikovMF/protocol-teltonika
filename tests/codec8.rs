@@ -26,9 +26,9 @@ fn decode_udp_single_record_partial_io_sizes() {
     assert_eq!(record.priority, Priority::High);
 
     let gps_element = &record.gps_element;
-    assert_eq!(gps_element.latitude, 0);
-    assert_eq!(gps_element.longitude, 0);
-    assert_eq!(gps_element.altitude, 0);
+    assert_eq!(gps_element.latitude.get_degrees(), 0.0);
+    assert_eq!(gps_element.longitude.get_degrees(), 0.0);
+    assert_eq!(gps_element.altitude.get_meters(), 0);
     assert_eq!(gps_element.angle, 0);
     assert_eq!(gps_element.satellites, 0);
     assert_eq!(gps_element.speed, 0);
@@ -67,9 +67,9 @@ fn decode_tcp_single_record_all_io_sizes() {
     assert_eq!(record.priority, Priority::High);
 
     let gps_element = &record.gps_element;
-    assert_eq!(gps_element.latitude, 0);
-    assert_eq!(gps_element.longitude, 0);
-    assert_eq!(gps_element.altitude, 0);
+    assert_eq!(gps_element.latitude.get_degrees(), 0.0);
+    assert_eq!(gps_element.longitude.get_degrees(), 0.0);
+    assert_eq!(gps_element.altitude.get_meters(), 0);
     assert_eq!(gps_element.angle, 0);
     assert_eq!(gps_element.satellites, 0);
     assert_eq!(gps_element.speed, 0);
