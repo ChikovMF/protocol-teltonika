@@ -44,15 +44,12 @@ fn handle_packet(socket: &UdpSocket, peer: SocketAddr, bytes: &[u8]) {
 fn print_records(packet: &UdpPacket) {
     for record in &packet.records {
         let gps = &record.gps_element;
-        // Teltonika encodes coordinates in units of 10^-7 degrees.
-        let latitude = f64::from(gps.latitude) / 10_000_000.0;
-        let longitude = f64::from(gps.longitude) / 10_000_000.0;
         println!(
             "{} | {} | lat {:.7}, lon {:.7} | {} km/h | {} m | heading {}° | {} satellites",
             packet.imei,
             record.timestamp,
-            latitude,
-            longitude,
+            gps.latitude,
+            gps.longitude,
             gps.speed,
             gps.altitude,
             gps.angle,
