@@ -69,3 +69,34 @@ impl fmt::Display for Altitude {
         fmt::Display::fmt(&self.get_meters(), formatter)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Latitude, Longitude};
+
+    #[test]
+    fn converts_latitude_to_decimal_degrees() {
+        // Arrange
+        let latitude = Latitude::from_raw(-407_128_001);
+        let expected = -40.7128001;
+
+        // Act
+        let actual = latitude.get_degrees();
+
+        // Assert
+        assert!((actual - expected).abs() <= 1e-10);
+    }
+
+    #[test]
+    fn converts_longitude_to_decimal_degrees() {
+        // Arrange
+        let longitude = Longitude::from_raw(-740_060_002);
+        let expected = -74.0060002;
+
+        // Act
+        let actual = longitude.get_degrees();
+
+        // Assert
+        assert!((actual - expected).abs() <= 1e-10);
+    }
+}
