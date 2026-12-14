@@ -1,8 +1,9 @@
 use chrono::{DateTime, Utc};
 
 use crate::{
+    Altitude, GpsElement, Latitude, Longitude,
     error::RecordDecodeError,
-    packet::{GpsElement, IoElement, IoEntry, Priority, Record},
+    packet::{IoElement, IoEntry, Priority, Record},
     reader::Reader,
 };
 
@@ -12,9 +13,9 @@ pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, RecordDec
         Priority::try_from(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
 
     let gps_element = GpsElement {
-        longitude: reader.read_i32()?,
-        latitude: reader.read_i32()?,
-        altitude: reader.read_i16()?,
+        longitude: Longitude::from_raw(reader.read_i32()?),
+        latitude: Latitude::from_raw(reader.read_i32()?),
+        altitude: Altitude::from_raw(reader.read_i16()?),
         angle: reader.read_u16()?,
         satellites: reader.read_u8()?,
         speed: reader.read_u16()?,
