@@ -45,7 +45,7 @@ fn print_records(packet: &UdpPacket) {
     for record in &packet.records {
         let gps = &record.gps_element;
         println!(
-            "{} | {} | lat {:.7}, lon {:.7} | {} km/h | {} m | heading {}° | {} satellites",
+            "{} | {} | lat {:.7}°, lon {:.7}° | {} km/h | {} m | heading {}° | {} satellites",
             packet.imei,
             record.timestamp,
             gps.latitude,
