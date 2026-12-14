@@ -8,5 +8,10 @@
     "label": "Cargo Test (Quiet)",
     "command": "cargo",
     "args": ["test", "--quiet"]
+  },
+  {
+    "label": "Cargo Test",
+    "command": "cargo",
+    "args": ["test"]
   }
 ]
