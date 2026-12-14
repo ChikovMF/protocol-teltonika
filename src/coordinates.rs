@@ -14,7 +14,7 @@ impl Latitude {
 
     pub fn get_raw(self) -> i32 {
         self.0
-    }ы
+    }
 }
 
 impl fmt::Display for Latitude {

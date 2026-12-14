@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 
-use crate::{Codec, Imei, InvalidPriorityError};
+use crate::{Altitude, Codec, Imei, InvalidPriorityError, Latitude, Longitude};
 
 #[derive(Debug)]
 pub enum TcpMessage {
@@ -54,9 +54,9 @@ impl TryFrom<u8> for Priority {
 
 #[derive(Debug)]
 pub struct GpsElement {
-    pub longitude: i32,
-    pub latitude: i32,
-    pub altitude: i16,
+    pub longitude: Longitude,
+    pub latitude: Latitude,
+    pub altitude: Altitude,
     pub angle: u16,
     pub satellites: u8,
     pub speed: u16,
