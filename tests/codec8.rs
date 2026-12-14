@@ -1,6 +1,47 @@
 use protocol_teltonika::{Codec, Priority, TcpMessage};
 
 #[test]
+fn decode_udp_single_record_partial_io_sizes() {
+    // Arrange
+    let payload = hex::decode(concat!(
+        "003DCAFE0105000F33353230393330383634303336353508010000016B4F815B30",
+        "010000000000000000000000000000000103021503010101425DBC000001",
+    ))
+    .unwrap();
+
+    // Act
+    let result = protocol_teltonika::decode_udp(&payload);
+
+    // Assert
+    let packet = result.unwrap();
+    assert_eq!(packet.codec, Codec::Codec8);
+    assert_eq!(packet.packet_id, 0xCAFE);
+    assert_eq!(packet.avl_packet_id, 0x05);
+    assert_eq!(packet.imei.as_str(), "352093086403655");
+    assert_eq!(packet.response, [0x00, 0x05, 0xCA, 0xFE, 0x01, 0x05, 0x01]);
+    assert_eq!(packet.records.len(), 1);
+
+    let record = packet.records.first().unwrap();
+    assert_eq!(record.timestamp.timestamp_millis(), 0x0000_016B_4F81_5B30);
+    assert_eq!(record.priority, Priority::High);
+
+    let gps_element = &record.gps_element;
+    assert_eq!(gps_element.latitude, 0);
+    assert_eq!(gps_element.longitude, 0);
+    assert_eq!(gps_element.altitude, 0);
+    assert_eq!(gps_element.angle, 0);
+    assert_eq!(gps_element.satellites, 0);
+    assert_eq!(gps_element.speed, 0);
+
+    let io_element = &record.io_element;
+    assert_eq!(io_element.event_io_id, 1);
+    assert_eq!(io_element.entries.len(), 3);
+    assert!(io_element.contains_entry(21, &[0x03]));
+    assert!(io_element.contains_entry(1, &[0x01]));
+    assert!(io_element.contains_entry(66, &[0x5D, 0xBC]));
+}
+
+#[test]
 fn decode_tcp_single_record_all_io_sizes() {
     // Arrange
     let payload = hex::decode(
