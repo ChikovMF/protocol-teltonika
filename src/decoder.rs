@@ -1,8 +1,8 @@
 use crc::{CRC_16_ARC, Crc};
 
 use crate::{
-    Codec, DecodeError, Imei, TcpMessage, TcpPacket, UdpPacket, codecs, error::MessageDecodeError,
-    packet::Record, reader::Reader,
+    Codec, DecodeError, Imei, ImeiPacket, TcpMessage, TcpPacket, UdpPacket, codecs,
+    error::MessageDecodeError, packet::Record, reader::Reader,
 };
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
@@ -17,7 +17,7 @@ pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
     }
 }
 
-fn decode_tcp_imei_message(payload: &[u8]) -> Result<Imei, MessageDecodeError> {
+fn decode_tcp_imei_message(payload: &[u8]) -> Result<ImeiPacket, MessageDecodeError> {
     let mut reader = Reader::new(payload);
     let imei = decode_imei_field(&mut reader)?;
 
@@ -26,7 +26,10 @@ fn decode_tcp_imei_message(payload: &[u8]) -> Result<Imei, MessageDecodeError> {
         return Err(MessageDecodeError::TrailingBytes { remaining_bytes });
     }
 
-    Ok(imei)
+    Ok(ImeiPacket {
+        imei,
+        response: [0x01],
+    })
 }
 
 fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {

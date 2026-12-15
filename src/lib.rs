@@ -15,5 +15,6 @@ pub use error::{
 };
 pub use imei::Imei;
 pub use packet::{
-    GenerationType, GpsElement, IoElement, IoEntry, Priority, TcpMessage, TcpPacket, UdpPacket,
+    GenerationType, GpsElement, ImeiPacket, IoElement, IoEntry, Priority, TcpMessage, TcpPacket,
+    UdpPacket,
 };

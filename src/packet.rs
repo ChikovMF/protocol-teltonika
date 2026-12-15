@@ -6,8 +6,14 @@ use crate::{
 
 #[derive(Debug)]
 pub enum TcpMessage {
-    Imei(Imei),
+    Imei(ImeiPacket),
     Avl(TcpPacket),
+}
+
+#[derive(Debug)]
+pub struct ImeiPacket {
+    pub imei: Imei,
+    pub response: [u8; 1],
 }
 
 #[derive(Debug)]
