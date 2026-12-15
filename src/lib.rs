@@ -10,7 +10,10 @@ pub use codecs::codec::Codec;
 pub use coordinates::{Altitude, Latitude, Longitude};
 pub use decoder::{decode_tcp, decode_udp};
 pub use error::{
-    DecodeError, ImeiValidationError, InvalidCodecError, InvalidMessageReason, InvalidPriorityError,
+    DecodeError, ImeiValidationError, InvalidCodecError, InvalidGenerationTypeError,
+    InvalidMessageReason, InvalidPriorityError,
 };
 pub use imei::Imei;
-pub use packet::{GpsElement, IoElement, IoEntry, Priority, TcpMessage, TcpPacket, UdpPacket};
+pub use packet::{
+    GenerationType, GpsElement, IoElement, IoEntry, Priority, TcpMessage, TcpPacket, UdpPacket,
+};

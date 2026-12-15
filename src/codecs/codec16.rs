@@ -3,7 +3,7 @@ use chrono::{DateTime, Utc};
 use crate::{
     Altitude, GpsElement, Latitude, Longitude,
     error::RecordDecodeError,
-    packet::{IoElement, IoEntry, Priority, Record},
+    packet::{GenerationType, IoElement, IoEntry, Priority, Record},
     reader::Reader,
 };
 
@@ -41,7 +41,8 @@ fn decode_timestamp(reader: &mut Reader<'_>) -> Result<DateTime<Utc>, RecordDeco
 
 fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeError> {
     let event_io_id = reader.read_u16()?;
-    let generation_type = reader.read_u8()?;
+    let generation_type = GenerationType::try_from(reader.read_u8()?)
+        .map_err(RecordDecodeError::InvalidGenerationType)?;
     let total_io_count = usize::from(reader.read_u8()?);
 
     let mut entries = Vec::with_capacity(total_io_count);
@@ -82,7 +83,7 @@ mod tests {
         let mut reader = Reader::new(&payload);
         let expected = IoElement {
             event_io_id: 385,
-            generation_type: Some(7),
+            generation_type: Some(GenerationType::Periodical),
             entries: vec![
                 IoEntry {
                     id: 385,
@@ -100,6 +101,38 @@ mod tests {
 
         // Assert
         assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn decodes_generation_type_codes() {
+        for (code, expected) in [
+            (0, GenerationType::OnExit),
+            (1, GenerationType::OnEntrance),
+            (2, GenerationType::OnBoth),
+            (3, GenerationType::Reserved),
+            (4, GenerationType::Hysteresis),
+            (5, GenerationType::OnChange),
+            (6, GenerationType::Eventual),
+            (7, GenerationType::Periodical),
+        ] {
+            let payload = [0, 0, code, 0, 0, 0, 0, 0];
+            let io_element = decode_io_element(&mut Reader::new(&payload)).unwrap();
+
+            assert_eq!(io_element.generation_type, Some(expected), "code {code}");
+        }
+    }
+
+    #[test]
+    fn rejects_undocumented_generation_type_codes() {
+        for code in 8..=u8::MAX {
+            let payload = [0, 0, code, 0, 0, 0, 0, 0];
+            let result = decode_io_element(&mut Reader::new(&payload));
+
+            assert!(matches!(
+                result,
+                Err(RecordDecodeError::InvalidGenerationType(error)) if error.value == code
+            ));
+        }
     }
 
     #[test]

@@ -16,6 +16,19 @@ impl fmt::Display for InvalidPriorityError {
 impl Error for InvalidPriorityError {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InvalidGenerationTypeError {
+    pub value: u8,
+}
+
+impl fmt::Display for InvalidGenerationTypeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Invalid generation type {}", self.value)
+    }
+}
+
+impl Error for InvalidGenerationTypeError {}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InvalidCodecError {
     pub value: u8,
 }
@@ -166,6 +179,7 @@ pub(crate) enum RecordDecodeError {
     UnexpectedEof(UnexpectedEof),
     InvalidTimestamp { value: u64 },
     InvalidPriority(InvalidPriorityError),
+    InvalidGenerationType(InvalidGenerationTypeError),
     IoCountMismatch { declared: usize, actual: usize },
 }
 
@@ -181,6 +195,7 @@ impl fmt::Display for RecordDecodeError {
             Self::UnexpectedEof(error) => error.fmt(f),
             Self::InvalidTimestamp { value } => write!(f, "Invalid timestamp {value}"),
             Self::InvalidPriority(error) => error.fmt(f),
+            Self::InvalidGenerationType(error) => error.fmt(f),
             Self::IoCountMismatch { declared, actual } => {
                 write!(f, "Invalid IO count {actual} (declared {declared})")
             }

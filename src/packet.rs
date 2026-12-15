@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 
-use crate::{Altitude, Codec, Imei, InvalidPriorityError, Latitude, Longitude};
+use crate::{
+    Altitude, Codec, Imei, InvalidGenerationTypeError, InvalidPriorityError, Latitude, Longitude,
+};
 
 #[derive(Debug)]
 pub enum TcpMessage {
@@ -63,9 +65,39 @@ pub struct GpsElement {
 }
 
 #[derive(Debug, PartialEq)]
+pub enum GenerationType {
+    OnExit,
+    OnEntrance,
+    OnBoth,
+    Reserved,
+    Hysteresis,
+    OnChange,
+    Eventual,
+    Periodical,
+}
+
+impl TryFrom<u8> for GenerationType {
+    type Error = InvalidGenerationTypeError;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            0 => Ok(Self::OnExit),
+            1 => Ok(Self::OnEntrance),
+            2 => Ok(Self::OnBoth),
+            3 => Ok(Self::Reserved),
+            4 => Ok(Self::Hysteresis),
+            5 => Ok(Self::OnChange),
+            6 => Ok(Self::Eventual),
+            7 => Ok(Self::Periodical),
+            _ => Err(InvalidGenerationTypeError { value }),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
 pub struct IoElement {
     pub event_io_id: u16,
-    pub generation_type: Option<u8>,
+    pub generation_type: Option<GenerationType>,
     pub entries: Vec<IoEntry>,
 }
 

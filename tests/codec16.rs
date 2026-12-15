@@ -1,4 +1,4 @@
-use protocol_teltonika::{Codec, Priority, TcpMessage};
+use protocol_teltonika::{Codec, GenerationType, Priority, TcpMessage};
 
 #[test]
 fn decode_tcp() {
@@ -40,7 +40,7 @@ fn decode_tcp() {
 
         let io_element = &record.io_element;
         assert_eq!(io_element.event_io_id, 11);
-        assert_eq!(io_element.generation_type, Some(5));
+        assert_eq!(io_element.generation_type, Some(GenerationType::OnChange));
         assert_eq!(io_element.entries.len(), 4);
         assert!(io_element.contains_entry(1, &[0x00]));
         assert!(io_element.contains_entry(3, &[0x00]));
@@ -77,7 +77,7 @@ fn decode_udp() {
 
     let io_element = &record.io_element;
     assert_eq!(io_element.event_io_id, 239);
-    assert_eq!(io_element.generation_type, Some(5));
+    assert_eq!(io_element.generation_type, Some(GenerationType::OnChange));
     assert_eq!(io_element.entries.len(), 5);
     assert!(io_element.contains_entry(1, &[0x00]));
     assert!(io_element.contains_entry(3, &[0x00]));
