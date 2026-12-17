@@ -1,4 +1,4 @@
-//! Decode Teltonika AVL packets in Codec 8, Codec 8 Extended, and Codec 16.
+//! Decode Teltonika AVL packets.
 //!
 //! Use [`TcpDecoder`] for a TCP connection or [`UdpDecoder::decode`] for a UDP packet.
 
