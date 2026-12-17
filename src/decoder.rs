@@ -10,6 +10,45 @@ const MAX_TCP_FRAME_LENGTH: usize = 32 * 1024;
 const AVL_FRAME_OVERHEAD: usize = 12;
 const MAX_AVL_DATA_LENGTH: usize = MAX_TCP_FRAME_LENGTH - AVL_FRAME_OVERHEAD;
 
+/// Decodes Teltonika messages from a TCP connection.
+///
+/// After each read, pass the bytes to [`push`](Self::push) and retrieve all
+/// complete messages with [`next_message`](Self::next_message).
+/// Send each message's [response](TcpMessage::response) back on the same connection.
+///
+/// # Examples
+///
+/// Handle a connection from a Teltonika device.
+///
+/// ```no_run
+/// use std::io::{Read, Write};
+/// use std::net::TcpStream;
+/// use protocol_teltonika::TcpDecoder;
+///
+/// fn handle_connection(mut stream: TcpStream) -> Result<(), Box<dyn std::error::Error>> {
+///     let mut decoder = TcpDecoder::new();
+///     let mut buffer = [0; 4096];
+///
+///     loop {
+///         let bytes_read = stream.read(&mut buffer)?;
+///         if bytes_read == 0 {
+///             return Ok(());
+///         }
+///
+///         decoder.push(&buffer[..bytes_read]);
+///         while let Some(message) = decoder.next_message()? {
+///             if let Some(packet) = &message.packet {
+///                 for record in &packet.records {
+///                     println!("{record:?}");
+///                 }
+///             }
+///             stream.write_all(message.response())?;
+///         }
+///     }
+/// }
+/// ```
+///
+/// See the [complete TCP server example](https://github.com/ChikovMF/protocol-teltonika/blob/master/examples/decode_tcp.rs).
 #[derive(Default)]
 pub struct TcpDecoder {
     buffer: Vec<u8>,
@@ -27,10 +66,12 @@ enum TcpFrame<'a> {
 }
 
 impl TcpDecoder {
+    /// Creates a decoder for data received over TCP.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Supplies bytes received on the connection.
     pub fn push(&mut self, bytes: &[u8]) {
         if self.offset != 0 {
             self.buffer.drain(..self.offset);
@@ -39,6 +80,11 @@ impl TcpDecoder {
         self.buffer.extend_from_slice(bytes);
     }
 
+    /// Returns the next complete message, or `Ok(None)` when more bytes are needed.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DecodeError`] if the message cannot be decoded.
     pub fn next_message(&mut self) -> Result<Option<TcpMessage>, DecodeError> {
         let mut reader = Reader::new(&self.buffer[self.offset..]);
         let frame = match read_tcp_frame(&mut reader, self.imei) {
