@@ -80,25 +80,38 @@ impl TryFrom<u8> for Priority {
     }
 }
 
+/// GPS position and movement data.
 #[derive(Debug)]
 pub struct GpsElement {
     pub longitude: Longitude,
     pub latitude: Latitude,
     pub altitude: Altitude,
+    /// Heading in degrees from north.
     pub angle: u16,
+    /// Number of satellites.
     pub satellites: u8,
+    /// GPS speed in kilometers per hour.
     pub speed: u16,
 }
 
+/// The rule that triggered an IO event.
 #[derive(Debug, PartialEq)]
 pub enum GenerationType {
+    /// The monitored value left its configured range.
     OnExit,
+    /// The monitored value entered its configured range.
     OnEntrance,
+    /// The monitored value entered or left its configured range.
     OnBoth,
+    /// Reserved by the protocol.
     Reserved,
+    /// The configured hysteresis rule triggered the event.
     Hysteresis,
+    /// The monitored value changed.
     OnChange,
+    /// The record was event-driven.
     Eventual,
+    /// The record was generated periodically.
     Periodical,
 }
 
@@ -120,10 +133,14 @@ impl TryFrom<u8> for GenerationType {
     }
 }
 
+/// IO values and event information for a record.
 #[derive(Debug, PartialEq)]
 pub struct IoElement {
+    /// ID of the IO property that triggered the record, or zero when no property triggered it.
     pub event_io_id: u16,
+    /// The generation type, if included in the record.
     pub generation_type: Option<GenerationType>,
+    /// IO values in the record.
     pub entries: Vec<IoEntry>,
 }
 
