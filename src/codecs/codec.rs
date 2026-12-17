@@ -1,5 +1,6 @@
 use crate::InvalidCodecError;
 
+/// A Teltonika protocol codec identifier.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Codec {
     Codec8 = 0x08,

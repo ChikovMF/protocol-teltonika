@@ -1,5 +1,6 @@
 use std::fmt;
 
+/// North–south coordinate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Latitude(i32);
 
@@ -8,10 +9,13 @@ impl Latitude {
         Self(value)
     }
 
+    /// Returns latitude in decimal degrees. North is positive and south is negative.
     pub fn get_degrees(self) -> f64 {
         coordinate_degrees(self.0)
     }
 
+    /// Returns latitude in units of 0.0000001 degrees, as defined by the
+    /// [Teltonika AVL format](https://wiki.teltonika-gps.com/view/Codec).
     pub fn get_raw(self) -> i32 {
         self.0
     }
@@ -23,6 +27,7 @@ impl fmt::Display for Latitude {
     }
 }
 
+/// East–west coordinate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Longitude(i32);
 
@@ -31,10 +36,13 @@ impl Longitude {
         Self(value)
     }
 
+    /// Returns longitude in decimal degrees. East is positive and west is negative.
     pub fn get_degrees(self) -> f64 {
         coordinate_degrees(self.0)
     }
 
+    /// Returns longitude in units of 0.0000001 degrees, as defined by the
+    /// [Teltonika AVL format](https://wiki.teltonika-gps.com/view/Codec).
     pub fn get_raw(self) -> i32 {
         self.0
     }
@@ -51,6 +59,7 @@ fn coordinate_degrees(raw: i32) -> f64 {
     f64::from(raw) / UNITS_PER_DEGREE
 }
 
+/// Height above sea level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Altitude(i16);
 
@@ -59,6 +68,7 @@ impl Altitude {
         Self(value)
     }
 
+    /// Returns altitude in meters above sea level.
     pub fn get_meters(self) -> i16 {
         self.0
     }
