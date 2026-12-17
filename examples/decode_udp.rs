@@ -1,9 +1,12 @@
+mod common;
+
 use std::{
     io,
     net::{SocketAddr, UdpSocket},
 };
 
-use protocol_teltonika::{AvlPacket, decode_udp};
+use common::print_records;
+use protocol_teltonika::decode_udp;
 
 fn main() -> io::Result<()> {
     let socket = create_udp_socket()?;
@@ -38,25 +41,5 @@ fn handle_packet(socket: &UdpSocket, peer: SocketAddr, bytes: &[u8]) {
 
     if let Err(error) = socket.send_to(message.response(), peer) {
         eprintln!("UDP response to {peer} failed: {error}");
-    }
-}
-
-fn print_records(packet: &AvlPacket) {
-    for record in &packet.records {
-        let gps = &record.gps_element;
-        println!(
-            "{} | {} | lat {:.7}°, lon {:.7}° | {} km/h | {} m | heading {}° | {} satellites",
-            packet.imei,
-            record.timestamp,
-            gps.latitude,
-            gps.longitude,
-            gps.speed,
-            gps.altitude,
-            gps.angle,
-            gps.satellites,
-        );
-        for entry in &record.io_element.entries {
-            println!("I/O {}: {}", entry.id, hex::encode(&entry.value));
-        }
     }
 }
