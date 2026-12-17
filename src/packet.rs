@@ -52,14 +52,20 @@ pub struct AvlPacket {
     pub records: Vec<AvlRecord>,
 }
 
+/// Telemetry captured at a point in time.
 #[derive(Debug)]
 pub struct AvlRecord {
+    /// Time the record was created, in UTC.
     pub timestamp: DateTime<Utc>,
+    /// Priority assigned by the device.
     pub priority: Priority,
+    /// GPS position and movement data.
     pub gps_element: GpsElement,
+    /// IO values and event information.
     pub io_element: IoElement,
 }
 
+/// Priority assigned to an AVL record.
 #[derive(Debug, PartialEq)]
 pub enum Priority {
     Low = 0,
@@ -145,6 +151,7 @@ pub struct IoElement {
 }
 
 impl IoElement {
+    /// Checks for an entry with the given ID and value.
     pub fn contains_entry(&self, id: u16, value: &[u8]) -> bool {
         self.entries
             .iter()
@@ -152,8 +159,11 @@ impl IoElement {
     }
 }
 
+/// A value reported for one IO property.
 #[derive(Debug, PartialEq)]
 pub struct IoEntry {
+    /// Teltonika IO property ID.
     pub id: u16,
+    /// IO value.
     pub value: Vec<u8>,
 }
