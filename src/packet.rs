@@ -5,22 +5,18 @@ use crate::{
 };
 
 #[derive(Debug)]
-pub enum TcpMessage {
-    Imei(ImeiPacket),
-    Avl(TcpPacket),
+pub struct TcpMessage {
+    pub packet: Option<AvlPacket>,
+    pub(crate) avl_response: Option<[u8; 4]>,
 }
 
-#[derive(Debug)]
-pub struct ImeiPacket {
-    pub imei: Imei,
-    pub response: [u8; 1],
-}
-
-#[derive(Debug)]
-pub struct TcpPacket {
-    pub codec: Codec,
-    pub records: Vec<AvlRecord>,
-    pub response: [u8; 4],
+impl TcpMessage {
+    pub fn response(&self) -> &[u8] {
+        match &self.avl_response {
+            Some(response) => response,
+            None => &[0x01],
+        }
+    }
 }
 
 #[derive(Debug)]
