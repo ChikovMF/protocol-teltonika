@@ -6,7 +6,7 @@ use std::{
 };
 
 use common::print_records;
-use protocol_teltonika::decode_udp;
+use protocol_teltonika::UdpDecoder;
 
 fn main() -> io::Result<()> {
     let socket = create_udp_socket()?;
@@ -29,7 +29,7 @@ fn create_udp_socket() -> io::Result<UdpSocket> {
 }
 
 fn handle_packet(socket: &UdpSocket, peer: SocketAddr, bytes: &[u8]) {
-    let message = match decode_udp(bytes) {
+    let message = match UdpDecoder::decode(bytes) {
         Ok(message) => message,
         Err(error) => {
             eprintln!("Invalid UDP packet from {peer}: {error}");

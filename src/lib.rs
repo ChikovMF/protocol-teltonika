@@ -8,7 +8,7 @@ mod reader;
 
 pub use codecs::codec::Codec;
 pub use coordinates::{Altitude, Latitude, Longitude};
-pub use decoder::{TcpDecoder, decode_udp};
+pub use decoder::{TcpDecoder, UdpDecoder};
 pub use error::{
     DecodeError, ImeiValidationError, InvalidCodecError, InvalidGenerationTypeError,
     InvalidMessageReason, InvalidPriorityError,

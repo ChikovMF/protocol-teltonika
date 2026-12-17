@@ -175,40 +175,44 @@ fn decode_imei_field(reader: &mut Reader<'_>) -> Result<Imei, DecodeError> {
     Ok(Imei::try_from(bytes)?)
 }
 
-pub fn decode_udp(payload: &[u8]) -> Result<UdpMessage, DecodeError> {
-    let mut reader = Reader::new(payload);
+pub struct UdpDecoder;
 
-    let declared = usize::from(reader.read_u16()?);
-    let actual = reader.remaining();
-    if actual != declared {
-        return Err(MessageDecodeError::InvalidPacketLength { declared, actual }.into());
+impl UdpDecoder {
+    pub fn decode(payload: &[u8]) -> Result<UdpMessage, DecodeError> {
+        let mut reader = Reader::new(payload);
+
+        let declared = usize::from(reader.read_u16()?);
+        let actual = reader.remaining();
+        if actual != declared {
+            return Err(MessageDecodeError::InvalidPacketLength { declared, actual }.into());
+        }
+
+        let packet_id = reader.read_u16()?;
+        let _not_usable_byte = reader.read_u8()?;
+        let avl_packet_id = reader.read_u8()?;
+        let imei = decode_imei_field(&mut reader)?;
+        let packet = decode_avl_packet(&mut reader, imei)?;
+        let remaining_bytes = reader.remaining();
+        if remaining_bytes != 0 {
+            return Err(MessageDecodeError::TrailingBytes { remaining_bytes }.into());
+        }
+
+        let [packet_id_high, packet_id_low] = packet_id.to_be_bytes();
+        let response: [u8; 7] = [
+            0x00,
+            0x05,
+            packet_id_high,
+            packet_id_low,
+            0x01,
+            avl_packet_id,
+            packet.records.len() as u8,
+        ];
+
+        Ok(UdpMessage {
+            packet_id,
+            avl_packet_id,
+            packet,
+            response,
+        })
     }
-
-    let packet_id = reader.read_u16()?;
-    let _not_usable_byte = reader.read_u8()?;
-    let avl_packet_id = reader.read_u8()?;
-    let imei = decode_imei_field(&mut reader)?;
-    let packet = decode_avl_packet(&mut reader, imei)?;
-    let remaining_bytes = reader.remaining();
-    if remaining_bytes != 0 {
-        return Err(MessageDecodeError::TrailingBytes { remaining_bytes }.into());
-    }
-
-    let [packet_id_high, packet_id_low] = packet_id.to_be_bytes();
-    let response: [u8; 7] = [
-        0x00,
-        0x05,
-        packet_id_high,
-        packet_id_low,
-        0x01,
-        avl_packet_id,
-        packet.records.len() as u8,
-    ];
-
-    Ok(UdpMessage {
-        packet_id,
-        avl_packet_id,
-        packet,
-        response,
-    })
 }

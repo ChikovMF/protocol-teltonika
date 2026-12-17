@@ -1,7 +1,7 @@
 mod common;
 
 use common::create_tcp_decoder;
-use protocol_teltonika::{Codec, GenerationType, Priority};
+use protocol_teltonika::{Codec, GenerationType, Priority, UdpDecoder};
 
 #[test]
 fn decode_tcp() {
@@ -65,7 +65,7 @@ fn decode_udp() {
     .unwrap();
 
     // Act
-    let result = protocol_teltonika::decode_udp(&payload);
+    let result = UdpDecoder::decode(&payload);
 
     // Assert
     let message = result.unwrap();

@@ -1,7 +1,7 @@
 mod common;
 
 use common::create_tcp_decoder;
-use protocol_teltonika::{Codec, Priority};
+use protocol_teltonika::{Codec, Priority, UdpDecoder};
 
 #[test]
 fn decode_udp_single_record_partial_io_sizes() {
@@ -13,7 +13,7 @@ fn decode_udp_single_record_partial_io_sizes() {
     .unwrap();
 
     // Act
-    let result = protocol_teltonika::decode_udp(&payload);
+    let result = UdpDecoder::decode(&payload);
 
     // Assert
     let message = result.unwrap();
