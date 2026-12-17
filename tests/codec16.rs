@@ -1,4 +1,7 @@
-use protocol_teltonika::{Codec, GenerationType, Priority, TcpMessage};
+mod common;
+
+use common::create_tcp_decoder;
+use protocol_teltonika::{Codec, GenerationType, Priority};
 
 #[test]
 fn decode_tcp() {
@@ -10,16 +13,18 @@ fn decode_tcp() {
     ))
     .unwrap();
 
+    let mut decoder = create_tcp_decoder(&payload);
+
     // Act
-    let result = protocol_teltonika::decode_tcp(&payload);
+    let result = decoder.next_message();
 
     // Assert
-    let packet = match result.unwrap() {
-        TcpMessage::Avl(packet) => packet,
-        _ => panic!("ожидался AVL-пакет"),
+    let Ok(Some(message)) = result else {
+        panic!("Ожидалось TCP-сообщение, получено {result:?}");
     };
+    let packet = message.packet.as_ref().expect("ожидался AVL-пакет");
     assert_eq!(packet.codec, Codec::Codec16);
-    assert_eq!(packet.response, [0x00, 0x00, 0x00, 0x02]);
+    assert_eq!(message.response(), [0x00, 0x00, 0x00, 0x02]);
     assert_eq!(packet.records.len(), 2);
 
     for (record, (timestamp, iccid)) in packet

@@ -1,4 +1,7 @@
-use protocol_teltonika::{Codec, Priority, TcpMessage};
+mod common;
+
+use common::create_tcp_decoder;
+use protocol_teltonika::{Codec, Priority};
 
 #[test]
 fn decode_udp_single_record_partial_io_sizes() {
@@ -52,14 +55,16 @@ fn decode_tcp_single_record_all_io_sizes() {
         "000000000000003608010000016B40D8EA30010000000000000000000000000000000105021503010101425E0F01F10000601A014E0000000000000000010000C7CF",
     ).unwrap();
 
+    let mut decoder = create_tcp_decoder(&payload);
+
     // Act
-    let result = protocol_teltonika::decode_tcp(&payload);
+    let result = decoder.next_message();
 
     // Assert
-    let packet = match result.unwrap() {
-        TcpMessage::Avl(packet) => packet,
-        _ => panic!("ожидался AVL-пакет"),
+    let Ok(Some(message)) = result else {
+        panic!("Ожидалось TCP-сообщение, получено {result:?}");
     };
+    let packet = message.packet.as_ref().expect("ожидался AVL-пакет");
     assert_eq!(packet.codec, Codec::Codec8);
     assert_eq!(packet.records.len(), 1);
 
@@ -95,14 +100,16 @@ fn decode_tcp_single_record_partial_io_sizes() {
         "000000000000002808010000016B40D9AD80010000000000000000000000000000000103021503010101425E100000010000F22A",
     ).unwrap();
 
+    let mut decoder = create_tcp_decoder(&payload);
+
     // Act
-    let result = protocol_teltonika::decode_tcp(&payload);
+    let result = decoder.next_message();
 
     // Assert
-    let packet = match result.unwrap() {
-        TcpMessage::Avl(packet) => packet,
-        _ => panic!("ожидался AVL-пакет"),
+    let Ok(Some(message)) = result else {
+        panic!("Ожидалось TCP-сообщение, получено {result:?}");
     };
+    let packet = message.packet.as_ref().expect("ожидался AVL-пакет");
     assert_eq!(packet.codec, Codec::Codec8);
     assert_eq!(packet.records.len(), 1);
 
@@ -128,14 +135,16 @@ fn decode_tcp_multiple_records() {
         "000000000000004308020000016B40D57B480100000000000000000000000000000001010101000000000000016B40D5C198010000000000000000000000000000000101010101000000020000252C",
     ).unwrap();
 
+    let mut decoder = create_tcp_decoder(&payload);
+
     // Act
-    let result = protocol_teltonika::decode_tcp(&payload);
+    let result = decoder.next_message();
 
     // Assert
-    let packet = match result.unwrap() {
-        TcpMessage::Avl(packet) => packet,
-        _ => panic!("ожидался AVL-пакет"),
+    let Ok(Some(message)) = result else {
+        panic!("Ожидалось TCP-сообщение, получено {result:?}");
     };
+    let packet = message.packet.as_ref().expect("ожидался AVL-пакет");
     assert_eq!(packet.codec, Codec::Codec8);
     assert_eq!(packet.records.len(), 2);
 

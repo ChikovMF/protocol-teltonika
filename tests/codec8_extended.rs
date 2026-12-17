@@ -1,4 +1,7 @@
-use protocol_teltonika::{Codec, Priority, TcpMessage};
+mod common;
+
+use common::create_tcp_decoder;
+use protocol_teltonika::{Codec, Priority};
 
 #[test]
 fn decode_tcp_fixed_io() {
@@ -10,16 +13,18 @@ fn decode_tcp_fixed_io() {
     ))
     .unwrap();
 
+    let mut decoder = create_tcp_decoder(&payload);
+
     // Act
-    let result = protocol_teltonika::decode_tcp(&payload);
+    let result = decoder.next_message();
 
     // Assert
-    let packet = match result.unwrap() {
-        TcpMessage::Avl(packet) => packet,
-        _ => panic!("ожидался AVL-пакет"),
+    let Ok(Some(message)) = result else {
+        panic!("Ожидалось TCP-сообщение, получено {result:?}");
     };
+    let packet = message.packet.as_ref().expect("ожидался AVL-пакет");
     assert_eq!(packet.codec, Codec::Codec8Extended);
-    assert_eq!(packet.response, [0x00, 0x00, 0x00, 0x01]);
+    assert_eq!(message.response(), [0x00, 0x00, 0x00, 0x01]);
     assert_eq!(packet.records.len(), 1);
 
     let record = packet.records.first().unwrap();
@@ -99,16 +104,18 @@ fn decode_tcp_variable_io() {
     ))
     .unwrap();
 
+    let mut decoder = create_tcp_decoder(&payload);
+
     // Act
-    let result = protocol_teltonika::decode_tcp(&payload);
+    let result = decoder.next_message();
 
     // Assert
-    let packet = match result.unwrap() {
-        TcpMessage::Avl(packet) => packet,
-        _ => panic!("ожидался AVL-пакет"),
+    let Ok(Some(message)) = result else {
+        panic!("Ожидалось TCP-сообщение, получено {result:?}");
     };
+    let packet = message.packet.as_ref().expect("ожидался AVL-пакет");
     assert_eq!(packet.codec, Codec::Codec8Extended);
-    assert_eq!(packet.response, [0x00, 0x00, 0x00, 0x01]);
+    assert_eq!(message.response(), [0x00, 0x00, 0x00, 0x01]);
     assert_eq!(packet.records.len(), 1);
 
     let io_element = &packet.records[0].io_element;
