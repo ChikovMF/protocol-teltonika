@@ -1,6 +1,6 @@
-use std::{fmt, str::FromStr};
+use std::fmt;
 
-use crate::ImeiValidationError;
+use crate::error::ImeiValidationError;
 
 /// A device's International Mobile Equipment Identity (IMEI).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -19,12 +19,8 @@ impl Imei {
     pub fn as_bytes(&self) -> &[u8] {
         &self.0
     }
-}
 
-impl TryFrom<&[u8]> for Imei {
-    type Error = ImeiValidationError;
-
-    fn try_from(bytes: &[u8]) -> Result<Self, Self::Error> {
+    pub(crate) fn from_bytes(bytes: &[u8]) -> Result<Self, ImeiValidationError> {
         let digits: [u8; Self::LEN] =
             bytes
                 .try_into()
@@ -37,22 +33,6 @@ impl TryFrom<&[u8]> for Imei {
             return Err(ImeiValidationError::InvalidCharacter { value });
         }
         Ok(Self(digits))
-    }
-}
-
-impl TryFrom<&str> for Imei {
-    type Error = ImeiValidationError;
-
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
-        Self::try_from(value.as_bytes())
-    }
-}
-
-impl FromStr for Imei {
-    type Err = ImeiValidationError;
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
-        Self::try_from(value)
     }
 }
 

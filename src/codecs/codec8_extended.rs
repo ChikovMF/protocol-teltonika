@@ -10,7 +10,7 @@ use crate::{
 pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<AvlRecord, RecordDecodeError> {
     let timestamp = decode_timestamp(reader)?;
     let priority =
-        Priority::try_from(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
+        Priority::from_code(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
 
     let gps_element = GpsElement {
         longitude: Longitude::from_raw(reader.read_i32()?),

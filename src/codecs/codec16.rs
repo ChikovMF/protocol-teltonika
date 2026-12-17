@@ -10,7 +10,7 @@ use crate::{
 pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<AvlRecord, RecordDecodeError> {
     let timestamp = decode_timestamp(reader)?;
     let priority =
-        Priority::try_from(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
+        Priority::from_code(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
 
     let gps_element = GpsElement {
         longitude: Longitude::from_raw(reader.read_i32()?),
@@ -41,7 +41,7 @@ fn decode_timestamp(reader: &mut Reader<'_>) -> Result<DateTime<Utc>, RecordDeco
 
 fn decode_io_element(reader: &mut Reader<'_>) -> Result<IoElement, RecordDecodeError> {
     let event_io_id = reader.read_u16()?;
-    let generation_type = GenerationType::try_from(reader.read_u8()?)
+    let generation_type = GenerationType::from_code(reader.read_u8()?)
         .map_err(RecordDecodeError::InvalidGenerationType)?;
     let total_io_count = usize::from(reader.read_u8()?);
 

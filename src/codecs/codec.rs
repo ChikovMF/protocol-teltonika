@@ -1,5 +1,3 @@
-use crate::InvalidCodecError;
-
 /// A Teltonika protocol codec identifier.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Codec {
@@ -11,24 +9,16 @@ pub enum Codec {
     Codec14 = 0x0E,
 }
 
-impl TryFrom<u8> for Codec {
-    type Error = InvalidCodecError;
-
-    fn try_from(value: u8) -> Result<Self, Self::Error> {
+impl Codec {
+    pub(crate) fn from_code(value: u8) -> Option<Self> {
         match value {
-            0x08 => Ok(Codec::Codec8),
-            0x8E => Ok(Codec::Codec8Extended),
-            0x10 => Ok(Codec::Codec16),
-            0x0C => Ok(Codec::Codec12),
-            0x0D => Ok(Codec::Codec13),
-            0x0E => Ok(Codec::Codec14),
-            _ => Err(InvalidCodecError { value }),
+            0x08 => Some(Self::Codec8),
+            0x8E => Some(Self::Codec8Extended),
+            0x10 => Some(Self::Codec16),
+            0x0C => Some(Self::Codec12),
+            0x0D => Some(Self::Codec13),
+            0x0E => Some(Self::Codec14),
+            _ => None,
         }
-    }
-}
-
-impl Into<u8> for Codec {
-    fn into(self) -> u8 {
-        self as u8
     }
 }

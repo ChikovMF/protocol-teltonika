@@ -1,8 +1,9 @@
 use crc::{CRC_16_ARC, Crc};
 
 use crate::{
-    AvlPacket, AvlRecord, Codec, DecodeError, Imei, ImeiValidationError, TcpMessage, UdpMessage,
-    codecs, error::MessageDecodeError, reader::Reader,
+    AvlPacket, AvlRecord, Codec, DecodeError, Imei, TcpMessage, UdpMessage, codecs,
+    error::{ImeiValidationError, MessageDecodeError},
+    reader::Reader,
 };
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
@@ -100,7 +101,7 @@ impl TcpDecoder {
 
         let packet = match frame {
             TcpFrame::Imei(bytes) => {
-                self.imei = Some(Imei::try_from(bytes)?);
+                self.imei = Some(Imei::from_bytes(bytes)?);
                 None
             }
             TcpFrame::Avl {
@@ -182,8 +183,9 @@ fn decode_tcp_avl_message(
 }
 
 fn decode_avl_packet(reader: &mut Reader<'_>, imei: Imei) -> Result<AvlPacket, DecodeError> {
-    let codec = Codec::try_from(reader.read_u8()?)
-        .map_err(|error| DecodeError::UnsupportedCodec { codec: error.value })?;
+    let codec_id = reader.read_u8()?;
+    let codec =
+        Codec::from_code(codec_id).ok_or(DecodeError::UnsupportedCodec { codec: codec_id })?;
     let records = decode_records(reader, codec)?;
 
     Ok(AvlPacket {
@@ -218,7 +220,7 @@ fn decode_imei_field(reader: &mut Reader<'_>) -> Result<Imei, DecodeError> {
     let length = usize::from(reader.read_u16()?);
     let bytes = reader.read_bytes(length)?;
 
-    Ok(Imei::try_from(bytes)?)
+    Ok(Imei::from_bytes(bytes)?)
 }
 
 /// Decodes Teltonika messages received over UDP.

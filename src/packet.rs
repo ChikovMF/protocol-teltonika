@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
 
 use crate::{
-    Altitude, Codec, Imei, InvalidGenerationTypeError, InvalidPriorityError, Latitude, Longitude,
+    Altitude, Codec, Imei, Latitude, Longitude,
+    error::{InvalidGenerationTypeError, InvalidPriorityError},
 };
 
 /// A decoded TCP message and its acknowledgment.
@@ -73,10 +74,8 @@ pub enum Priority {
     Panic = 2,
 }
 
-impl TryFrom<u8> for Priority {
-    type Error = InvalidPriorityError;
-
-    fn try_from(value: u8) -> Result<Self, Self::Error> {
+impl Priority {
+    pub(crate) fn from_code(value: u8) -> Result<Self, InvalidPriorityError> {
         match value {
             0 => Ok(Self::Low),
             1 => Ok(Self::High),
@@ -121,10 +120,8 @@ pub enum GenerationType {
     Periodical,
 }
 
-impl TryFrom<u8> for GenerationType {
-    type Error = InvalidGenerationTypeError;
-
-    fn try_from(value: u8) -> Result<Self, Self::Error> {
+impl GenerationType {
+    pub(crate) fn from_code(value: u8) -> Result<Self, InvalidGenerationTypeError> {
         match value {
             0 => Ok(Self::OnExit),
             1 => Ok(Self::OnEntrance),
