@@ -14,7 +14,7 @@ const MAX_AVL_DATA_LENGTH: usize = MAX_TCP_FRAME_LENGTH - AVL_FRAME_OVERHEAD;
 ///
 /// After each read, pass the bytes to [`push`](Self::push) and retrieve all
 /// complete messages with [`next_message`](Self::next_message).
-/// Send each message's [response](TcpMessage::response) back on the same connection.
+/// Each decoded message provides a [response](TcpMessage::response) for the device.
 ///
 /// # Examples
 ///
@@ -221,9 +221,40 @@ fn decode_imei_field(reader: &mut Reader<'_>) -> Result<Imei, DecodeError> {
     Ok(Imei::try_from(bytes)?)
 }
 
+/// Decodes Teltonika messages received over UDP.
 pub struct UdpDecoder;
 
 impl UdpDecoder {
+    /// Decodes one complete UDP packet from a Teltonika device.
+    ///
+    /// The decoded message provides a [response](UdpMessage::response) for the sender.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DecodeError`] if the packet cannot be decoded.
+    ///
+    /// # Examples
+    ///
+    /// Receive a packet from a device and reply on the same socket.
+    ///
+    /// ```no_run
+    /// use std::net::UdpSocket;
+    /// use protocol_teltonika::UdpDecoder;
+    ///
+    /// fn receive_packet(socket: &UdpSocket) -> Result<(), Box<dyn std::error::Error>> {
+    ///     let mut buffer = [0; 65_535];
+    ///     let (bytes_read, sender) = socket.recv_from(&mut buffer)?;
+    ///     let message = UdpDecoder::decode(&buffer[..bytes_read])?;
+    ///
+    ///     for record in &message.packet.records {
+    ///         println!("{record:?}");
+    ///     }
+    ///     socket.send_to(message.response(), sender)?;
+    ///     Ok(())
+    /// }
+    /// ```
+    ///
+    /// See the [complete UDP server example](https://github.com/ChikovMF/protocol-teltonika/blob/master/examples/decode_udp.rs).
     pub fn decode(payload: &[u8]) -> Result<UdpMessage, DecodeError> {
         let mut reader = Reader::new(payload);
 
