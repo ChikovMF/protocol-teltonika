@@ -3,7 +3,7 @@ use std::{
     net::{SocketAddr, UdpSocket},
 };
 
-use protocol_teltonika::{UdpPacket, decode_udp};
+use protocol_teltonika::{AvlPacket, decode_udp};
 
 fn main() -> io::Result<()> {
     let socket = create_udp_socket()?;
@@ -26,22 +26,22 @@ fn create_udp_socket() -> io::Result<UdpSocket> {
 }
 
 fn handle_packet(socket: &UdpSocket, peer: SocketAddr, bytes: &[u8]) {
-    let packet = match decode_udp(bytes) {
-        Ok(packet) => packet,
+    let message = match decode_udp(bytes) {
+        Ok(message) => message,
         Err(error) => {
             eprintln!("Invalid UDP packet from {peer}: {error}");
             return;
         }
     };
 
-    print_records(&packet);
+    print_records(&message.packet);
 
-    if let Err(error) = socket.send_to(&packet.response, peer) {
+    if let Err(error) = socket.send_to(message.response(), peer) {
         eprintln!("UDP response to {peer} failed: {error}");
     }
 }
 
-fn print_records(packet: &UdpPacket) {
+fn print_records(packet: &AvlPacket) {
     for record in &packet.records {
         let gps = &record.gps_element;
         println!(

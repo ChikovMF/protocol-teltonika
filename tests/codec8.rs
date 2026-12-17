@@ -13,12 +13,16 @@ fn decode_udp_single_record_partial_io_sizes() {
     let result = protocol_teltonika::decode_udp(&payload);
 
     // Assert
-    let packet = result.unwrap();
+    let message = result.unwrap();
+    let packet = &message.packet;
     assert_eq!(packet.codec, Codec::Codec8);
-    assert_eq!(packet.packet_id, 0xCAFE);
-    assert_eq!(packet.avl_packet_id, 0x05);
+    assert_eq!(message.packet_id, 0xCAFE);
+    assert_eq!(message.avl_packet_id, 0x05);
     assert_eq!(packet.imei.as_str(), "352093086403655");
-    assert_eq!(packet.response, [0x00, 0x05, 0xCA, 0xFE, 0x01, 0x05, 0x01]);
+    assert_eq!(
+        message.response(),
+        [0x00, 0x05, 0xCA, 0xFE, 0x01, 0x05, 0x01]
+    );
     assert_eq!(packet.records.len(), 1);
 
     let record = packet.records.first().unwrap();

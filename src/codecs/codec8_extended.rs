@@ -3,11 +3,11 @@ use chrono::{DateTime, Utc};
 use crate::{
     Altitude, GpsElement, Latitude, Longitude,
     error::RecordDecodeError,
-    packet::{IoElement, IoEntry, Priority, Record},
+    packet::{AvlRecord, IoElement, IoEntry, Priority},
     reader::Reader,
 };
 
-pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, RecordDecodeError> {
+pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<AvlRecord, RecordDecodeError> {
     let timestamp = decode_timestamp(reader)?;
     let priority =
         Priority::try_from(reader.read_u8()?).map_err(RecordDecodeError::InvalidPriority)?;
@@ -23,7 +23,7 @@ pub(super) fn decode_record(reader: &mut Reader<'_>) -> Result<Record, RecordDec
 
     let io_element = decode_io_element(reader)?;
 
-    Ok(Record {
+    Ok(AvlRecord {
         timestamp,
         priority,
         gps_element,

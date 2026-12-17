@@ -1,8 +1,8 @@
 use crc::{CRC_16_ARC, Crc};
 
 use crate::{
-    Codec, DecodeError, Imei, ImeiPacket, TcpMessage, TcpPacket, UdpPacket, codecs,
-    error::MessageDecodeError, packet::Record, reader::Reader,
+    AvlPacket, AvlRecord, Codec, DecodeError, Imei, ImeiPacket, TcpMessage, TcpPacket, UdpMessage,
+    codecs, error::MessageDecodeError, reader::Reader,
 };
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
@@ -77,7 +77,7 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
     })
 }
 
-fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<Record>, DecodeError> {
+fn decode_records(reader: &mut Reader<'_>, codec: Codec) -> Result<Vec<AvlRecord>, DecodeError> {
     let record_count = reader.read_u8()?;
     let decode_record = codecs::resolve_record_decoder(codec)?;
     let mut records = Vec::with_capacity(usize::from(record_count));
@@ -107,7 +107,7 @@ fn decode_imei_field(reader: &mut Reader<'_>) -> Result<Imei, MessageDecodeError
     Ok(Imei::try_from(bytes)?)
 }
 
-pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
+pub fn decode_udp(payload: &[u8]) -> Result<UdpMessage, DecodeError> {
     let mut reader = Reader::new(payload);
 
     let declared = usize::from(reader.read_u16()?);
@@ -141,12 +141,14 @@ pub fn decode_udp(payload: &[u8]) -> Result<UdpPacket, DecodeError> {
         records.len() as u8,
     ];
 
-    Ok(UdpPacket {
+    Ok(UdpMessage {
         packet_id,
         avl_packet_id,
-        imei,
-        codec,
-        records,
+        packet: AvlPacket {
+            imei,
+            codec,
+            records,
+        },
         response,
     })
 }
