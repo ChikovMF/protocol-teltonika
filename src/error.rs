@@ -67,12 +67,6 @@ impl fmt::Display for InvalidMessageReason {
     }
 }
 
-impl From<ImeiValidationError> for MessageDecodeError {
-    fn from(error: ImeiValidationError) -> Self {
-        Self::InvalidImei(error)
-    }
-}
-
 impl From<MessageDecodeError> for DecodeError {
     fn from(error: MessageDecodeError) -> Self {
         Self::InvalidMessage {
@@ -83,7 +77,13 @@ impl From<MessageDecodeError> for DecodeError {
 
 impl From<UnexpectedEof> for DecodeError {
     fn from(error: UnexpectedEof) -> Self {
-        Self::from(MessageDecodeError::UnexpectedEof(error))
+        MessageDecodeError::UnexpectedEof(error).into()
+    }
+}
+
+impl From<ImeiValidationError> for DecodeError {
+    fn from(error: ImeiValidationError) -> Self {
+        MessageDecodeError::InvalidImei(error).into()
     }
 }
 
@@ -117,14 +117,15 @@ pub(crate) enum MessageDecodeError {
         declared: usize,
         actual: usize,
     },
+    DataFieldLengthOutOfRange {
+        length: usize,
+    },
     InvalidPacketLength {
         declared: usize,
         actual: usize,
     },
     InvalidChecksum {
-        #[expect(dead_code)]
         declared: u32,
-        #[expect(dead_code)]
         actual: u32,
     },
     TrailingBytes {
@@ -135,8 +136,7 @@ pub(crate) enum MessageDecodeError {
         repeated: u8,
     },
     InvalidRecord {
-        #[expect(dead_code)]
-        record_index: usize,
+        number: u8,
         reason: RecordDecodeError,
     },
 }
@@ -152,24 +152,38 @@ impl fmt::Display for MessageDecodeError {
         match self {
             Self::UnexpectedEof(error) => error.fmt(f),
             Self::InvalidImei(error) => error.fmt(f),
-            Self::InvalidPreamble => f.write_str("Invalid message preamble"),
+            Self::InvalidPreamble => f.write_str("Invalid AVL packet header"),
             Self::InvalidDataFieldLength { declared, actual } => {
                 write!(f, "Invalid data length {actual} (declared {declared})")
             }
-            Self::InvalidPacketLength { declared, actual } => {
-                write!(f, "Invalid packet length {actual} (declared {declared})")
+            Self::DataFieldLengthOutOfRange { length } => {
+                write!(f, "AVL data length out of range ({length} bytes)")
             }
-            Self::InvalidChecksum { .. } => f.write_str("Checksum mismatch"),
+            Self::InvalidPacketLength { declared, actual } => {
+                write!(
+                    f,
+                    "Invalid UDP packet length (declared {declared}, received {actual})"
+                )
+            }
+            Self::InvalidChecksum { declared, actual } => {
+                write!(
+                    f,
+                    "AVL checksum mismatch (received {declared:#06X}, calculated {actual:#06X})"
+                )
+            }
             Self::TrailingBytes { remaining_bytes } => {
-                write!(f, "Unexpected trailing bytes: {remaining_bytes}")
+                write!(
+                    f,
+                    "Unexpected bytes after the AVL records ({remaining_bytes} extra)"
+                )
             }
             Self::RecordCountMismatch { declared, repeated } => {
                 write!(
                     f,
-                    "Record count mismatch (expected {declared}, got {repeated})"
+                    "AVL record count mismatch (declared {declared}, repeated {repeated})"
                 )
             }
-            Self::InvalidRecord { reason, .. } => reason.fmt(f),
+            Self::InvalidRecord { number, reason } => write!(f, "{reason} (AVL record {number})"),
         }
     }
 }
