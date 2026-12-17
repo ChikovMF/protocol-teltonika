@@ -3,7 +3,7 @@ use std::{error::Error, fmt};
 use crate::reader::UnexpectedEof;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct InvalidPriorityError {
+pub(crate) struct InvalidPriorityError {
     pub value: u8,
 }
 
@@ -16,7 +16,7 @@ impl fmt::Display for InvalidPriorityError {
 impl Error for InvalidPriorityError {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct InvalidGenerationTypeError {
+pub(crate) struct InvalidGenerationTypeError {
     pub value: u8,
 }
 
@@ -28,23 +28,16 @@ impl fmt::Display for InvalidGenerationTypeError {
 
 impl Error for InvalidGenerationTypeError {}
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct InvalidCodecError {
-    pub value: u8,
-}
-
-impl fmt::Display for InvalidCodecError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Invalid codec {}", self.value)
-    }
-}
-
-impl Error for InvalidCodecError {}
-
+/// An error decoding a Teltonika message.
 #[derive(Debug)]
 pub enum DecodeError {
+    /// The message contains invalid or incomplete data.
     InvalidMessage { reason: InvalidMessageReason },
-    UnsupportedCodec { codec: u8 },
+    /// The decoder cannot read messages in this codec.
+    UnsupportedCodec {
+        /// Codec ID from the message.
+        codec: u8,
+    },
 }
 
 impl fmt::Display for DecodeError {
@@ -58,6 +51,7 @@ impl fmt::Display for DecodeError {
 
 impl Error for DecodeError {}
 
+/// Reason a message could not be decoded.
 #[derive(Debug)]
 pub struct InvalidMessageReason(MessageDecodeError);
 
@@ -88,7 +82,7 @@ impl From<ImeiValidationError> for DecodeError {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ImeiValidationError {
+pub(crate) enum ImeiValidationError {
     InvalidLength { expected: usize, actual: usize },
     InvalidCharacter { value: char },
     InvalidEncoding,
