@@ -19,21 +19,33 @@ pub struct ImeiPacket {
 #[derive(Debug)]
 pub struct TcpPacket {
     pub codec: Codec,
-    pub records: Vec<Record>,
+    pub records: Vec<AvlRecord>,
     pub response: [u8; 4],
 }
 
-pub struct UdpPacket {
+#[derive(Debug)]
+pub struct UdpMessage {
     pub packet_id: u16,
     pub avl_packet_id: u8,
-    pub imei: Imei,
-    pub codec: Codec,
-    pub records: Vec<Record>,
-    pub response: [u8; 7],
+    pub packet: AvlPacket,
+    pub(crate) response: [u8; 7],
+}
+
+impl UdpMessage {
+    pub fn response(&self) -> &[u8] {
+        &self.response
+    }
 }
 
 #[derive(Debug)]
-pub struct Record {
+pub struct AvlPacket {
+    pub imei: Imei,
+    pub codec: Codec,
+    pub records: Vec<AvlRecord>,
+}
+
+#[derive(Debug)]
+pub struct AvlRecord {
     pub timestamp: DateTime<Utc>,
     pub priority: Priority,
     pub gps_element: GpsElement,
