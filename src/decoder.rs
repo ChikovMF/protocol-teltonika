@@ -246,6 +246,7 @@ impl UdpDecoder {
     ///     let (bytes_read, sender) = socket.recv_from(&mut buffer)?;
     ///     let message = UdpDecoder::decode(&buffer[..bytes_read])?;
     ///
+    ///     println!("Device: {}", message.packet.imei.as_str());
     ///     for record in &message.packet.records {
     ///         println!("{record:?}");
     ///     }

@@ -2,16 +2,20 @@ use std::{fmt, str::FromStr};
 
 use crate::ImeiValidationError;
 
+/// A device's International Mobile Equipment Identity (IMEI).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Imei([u8; Imei::LEN]);
 
 impl Imei {
+    /// Number of digits in an IMEI.
     pub const LEN: usize = 15;
 
+    /// Returns the IMEI as text.
     pub fn as_str(&self) -> &str {
         str::from_utf8(&self.0).expect("IMEI contains only ASCII digits")
     }
 
+    /// Returns the ASCII bytes of the IMEI.
     pub fn as_bytes(&self) -> &[u8] {
         &self.0
     }
