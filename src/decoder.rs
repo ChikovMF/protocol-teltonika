@@ -6,55 +6,67 @@ use crate::{
 };
 
 const CRC16: Crc<u16> = Crc::<u16>::new(&CRC_16_ARC);
-const IMEI_LENGTH_PREFIX: [u8; 2] = (Imei::LEN as u16).to_be_bytes();
-const PREAMBLE: u32 = 0;
 
-pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
-    if payload.starts_with(&IMEI_LENGTH_PREFIX) {
-        Ok(TcpMessage::Imei(decode_tcp_imei_message(payload)?))
-    } else {
-        Ok(TcpMessage::Avl(decode_tcp_avl_message(payload)?))
-    }
+enum TcpFrame<'a> {
+    Imei(&'a [u8]),
+    Avl { data_field: &'a [u8], crc: u32 },
 }
 
-fn decode_tcp_imei_message(payload: &[u8]) -> Result<ImeiPacket, MessageDecodeError> {
+pub fn decode_tcp(payload: &[u8]) -> Result<TcpMessage, DecodeError> {
     let mut reader = Reader::new(payload);
-    let imei = decode_imei_field(&mut reader)?;
+    let frame = read_tcp_frame(&mut reader)?;
+    let message = decode_tcp_frame(frame)?;
 
     let remaining_bytes = reader.remaining();
     if remaining_bytes != 0 {
-        return Err(MessageDecodeError::TrailingBytes { remaining_bytes });
+        return Err(MessageDecodeError::TrailingBytes { remaining_bytes }.into());
     }
 
-    Ok(ImeiPacket {
-        imei,
-        response: [0x01],
-    })
+    Ok(message)
 }
 
-fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
-    let mut reader = Reader::new(payload);
-
-    if reader.read_u32()? != PREAMBLE {
-        return Err(MessageDecodeError::InvalidPreamble.into());
+fn read_tcp_frame<'a>(reader: &mut Reader<'a>) -> Result<TcpFrame<'a>, MessageDecodeError> {
+    let prefix = reader.read_u16()?;
+    if usize::from(prefix) == Imei::LEN {
+        return Ok(TcpFrame::Imei(reader.read_bytes(Imei::LEN)?));
     }
 
-    let declared = reader.read_u32()? as usize;
-    let data_field_start = reader.offset();
+    if prefix != 0 || reader.read_u16()? != 0 {
+        return Err(MessageDecodeError::InvalidPreamble);
+    }
+
+    let length = reader.read_u32()? as usize;
+    let data_field = reader.read_bytes(length)?;
+    let crc = reader.read_u32()?;
+    Ok(TcpFrame::Avl { data_field, crc })
+}
+
+fn decode_tcp_frame(frame: TcpFrame<'_>) -> Result<TcpMessage, DecodeError> {
+    match frame {
+        TcpFrame::Imei(bytes) => Ok(TcpMessage::Imei(ImeiPacket {
+            imei: Imei::try_from(bytes).map_err(MessageDecodeError::from)?,
+            response: [0x01],
+        })),
+        TcpFrame::Avl { data_field, crc } => {
+            Ok(TcpMessage::Avl(decode_tcp_avl_message(data_field, crc)?))
+        }
+    }
+}
+
+fn decode_tcp_avl_message(data_field: &[u8], declared_crc: u32) -> Result<TcpPacket, DecodeError> {
+    let mut reader = Reader::new(data_field);
     let codec = Codec::try_from(reader.read_u8()?)
         .map_err(|error| DecodeError::UnsupportedCodec { codec: error.value })?;
     let records = decode_records(&mut reader, codec)?;
 
-    let data_field = &payload[data_field_start..reader.offset()];
-    if data_field.len() != declared {
+    if reader.remaining() != 0 {
         return Err(MessageDecodeError::InvalidDataFieldLength {
-            declared,
-            actual: data_field.len(),
+            declared: data_field.len(),
+            actual: reader.offset(),
         }
         .into());
     }
 
-    let declared_crc = reader.read_u32()?;
     let actual_crc = u32::from(CRC16.checksum(data_field));
     if declared_crc != actual_crc {
         return Err(MessageDecodeError::InvalidChecksum {
@@ -62,11 +74,6 @@ fn decode_tcp_avl_message(payload: &[u8]) -> Result<TcpPacket, DecodeError> {
             actual: actual_crc,
         }
         .into());
-    }
-
-    let remaining_bytes = reader.remaining();
-    if remaining_bytes != 0 {
-        return Err(MessageDecodeError::TrailingBytes { remaining_bytes }.into());
     }
 
     let response = (records.len() as u32).to_be_bytes();

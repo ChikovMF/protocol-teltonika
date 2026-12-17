@@ -56,10 +56,9 @@ impl<'a> Reader<'a> {
         Ok(u64::from_be_bytes(bytes.try_into().unwrap()))
     }
 
-    pub(super) fn read_bytes(&mut self, length: usize) -> Result<&[u8], UnexpectedEof> {
-        let bytes = self
-            .payload
-            .get(self.offset..self.offset + length)
+    pub(super) fn read_bytes(&mut self, length: usize) -> Result<&'a [u8], UnexpectedEof> {
+        let bytes = self.payload[self.offset..]
+            .get(..length)
             .ok_or_else(|| UnexpectedEof {
                 offset: self.offset,
                 requested: length,
