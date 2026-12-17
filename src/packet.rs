@@ -4,13 +4,16 @@ use crate::{
     Altitude, Codec, Imei, InvalidGenerationTypeError, InvalidPriorityError, Latitude, Longitude,
 };
 
+/// A decoded TCP message and its acknowledgment.
 #[derive(Debug)]
 pub struct TcpMessage {
+    /// The decoded AVL packet, if present.
     pub packet: Option<AvlPacket>,
     pub(crate) avl_response: Option<[u8; 4]>,
 }
 
 impl TcpMessage {
+    /// Returns the acknowledgment to send to the device on the same connection.
     pub fn response(&self) -> &[u8] {
         match &self.avl_response {
             Some(response) => response,
@@ -19,24 +22,33 @@ impl TcpMessage {
     }
 }
 
+/// A decoded UDP packet and its acknowledgment.
 #[derive(Debug)]
 pub struct UdpMessage {
+    /// Packet ID from the Teltonika UDP header.
     pub packet_id: u16,
+    /// Identifier of the AVL packet within the UDP packet.
     pub avl_packet_id: u8,
+    /// The decoded AVL packet.
     pub packet: AvlPacket,
     pub(crate) response: [u8; 7],
 }
 
 impl UdpMessage {
+    /// Returns the acknowledgment to send to the sender.
     pub fn response(&self) -> &[u8] {
         &self.response
     }
 }
 
+/// Decoded AVL telemetry.
 #[derive(Debug)]
 pub struct AvlPacket {
+    /// IMEI of the device that sent the packet.
     pub imei: Imei,
+    /// Packet codec.
     pub codec: Codec,
+    /// Telemetry records.
     pub records: Vec<AvlRecord>,
 }
 
