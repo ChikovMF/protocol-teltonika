@@ -161,6 +161,6 @@ impl IoElement {
 pub struct IoEntry {
     /// Teltonika IO property ID.
     pub id: u16,
-    /// IO value.
+    /// Raw bytes of the IO value.
     pub value: Vec<u8>,
 }
