@@ -72,6 +72,11 @@ impl TcpDecoder {
         Self::default()
     }
 
+    /// Returns the device IMEI, or `None` if the device has yet to be identified.
+    pub fn imei(&self) -> Option<Imei> {
+        self.imei
+    }
+
     /// Supplies bytes received on the connection.
     pub fn push(&mut self, bytes: &[u8]) {
         if self.offset != 0 {
