@@ -5,6 +5,8 @@ edition = "2024"
 description = "Decoder for Teltonika AVL packets"
 license = "MIT"
 repository = "https://github.com/ChikovMF/protocol-teltonika"
+keywords = ["teltonika", "avl", "gps", "iot", "decoder"]
+categories = ["parser-implementations", "network-programming"]
 
 [dependencies]
 chrono = "0.4"
