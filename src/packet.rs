@@ -8,7 +8,7 @@ use crate::{
 /// A decoded TCP message and its acknowledgment.
 #[derive(Debug)]
 pub struct TcpMessage {
-    /// The decoded AVL packet, if present.
+    /// The decoded AVL packet, or `None` if the message contains no AVL data.
     pub packet: Option<AvlPacket>,
     pub(crate) avl_response: Option<[u8; 4]>,
 }
