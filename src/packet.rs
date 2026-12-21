@@ -148,6 +148,11 @@ pub struct IoElement {
 }
 
 impl IoElement {
+    /// Returns the IO entry with the given ID, or `None` if no matching entry exists.
+    pub fn get_entry(&self, id: u16) -> Option<&IoEntry> {
+        self.entries.iter().find(|entry| entry.id == id)
+    }
+
     /// Checks for an entry with the given ID and value.
     pub fn contains_entry(&self, id: u16, value: &[u8]) -> bool {
         self.entries
